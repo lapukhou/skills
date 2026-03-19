@@ -42,7 +42,9 @@ Aim for **80+ keywords/phrases** total across all categories. Quality over paddi
 
 ## Output Structure
 
-Organize results into these categories, using a markdown file:
+Organize results into these categories, using a markdown file.
+
+Use **simple numbered lists** for sections 1–5 (one keyword/phrase per line, no tables). For section 6 hashtags, use **bullet lists** with a dash. Tables make scanning harder and add visual clutter — plain lists are easier to copy, skim, and use directly.
 
 ```
 # TikTok Keyword Research: [Topic]
@@ -51,34 +53,70 @@ Organize results into these categories, using a markdown file:
 **Audience:** [audience if specified]
 **Date:** [current date]
 
+---
+
 ## 1. Direct Search Queries
+
 Exact phrases people type into TikTok search bar.
-[10-15 entries]
+
+1. keyword phrase here
+2. another keyword phrase
+3. ...
+[10-15 entries as a numbered list]
 
 ## 2. Pain Points & Problems
+
 Queries framed around frustrations, struggles, "why does this happen" questions.
-[10-15 entries]
+
+1. keyword phrase here
+2. another keyword phrase
+3. ...
+[10-15 entries as a numbered list]
 
 ## 3. Solution & How-To Queries
+
 Queries from people actively looking for fixes, tips, hacks, recommendations.
-[10-15 entries]
+
+1. keyword phrase here
+2. another keyword phrase
+3. ...
+[10-15 entries as a numbered list]
 
 ## 4. Adjacent & Tangential Topics
+
 Related interests the same audience searches for — content angle opportunities.
-[10-15 entries]
+
+1. keyword phrase here
+2. another keyword phrase
+3. ...
+[10-15 entries as a numbered list]
 
 ## 5. Conversational & Slang Phrases
+
 Informal, meme-adjacent, or slang versions of the topic that perform on TikTok.
-[10-15 entries]
+
+1. keyword phrase here
+2. another keyword phrase
+3. ...
+[10-15 entries as a numbered list]
 
 ## 6. Trending & Niche Hashtags
+
 ### High-volume hashtags (broad reach)
+- #hashtag
+- #hashtag
+
 ### Niche/community hashtags (targeted, higher engagement)
+- #hashtag
+- #hashtag
+
 ### Trending or seasonal hashtags (time-sensitive)
+- #hashtag — **peak timing**, brief note on why it's relevant
 
 ## 7. Content Angle Ideas
+
 5-10 specific video concepts or hooks based on the keyword clusters above.
-Each with a brief explanation of why it could work.
+Each with a title, format description, and brief explanation of why it could work.
 ```
 
 ## Quality Checks
