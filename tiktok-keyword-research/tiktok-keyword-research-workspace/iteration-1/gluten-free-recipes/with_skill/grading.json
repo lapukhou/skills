@@ -1,0 +1,13 @@
+{
+  "eval_name": "gluten-free-recipes",
+  "run_type": "with_skill",
+  "expectations": [
+    {"text": "has-all-7-sections", "passed": true, "evidence": "All 7 sections present"},
+    {"text": "min-80-keywords", "passed": true, "evidence": "121 total keywords/phrases"},
+    {"text": "correct-language", "passed": true, "evidence": "All in English"},
+    {"text": "has-hashtags", "passed": true, "evidence": "36 hashtags split into high-volume (13), niche (15), trending (8)"},
+    {"text": "conversational-tone", "passed": true, "evidence": "Slang like 'gluten free girlies come here', 'the gluten got me', 'unhinged gluten free snack plate'"},
+    {"text": "has-content-angles", "passed": true, "evidence": "10 specific video concepts with explanations"},
+    {"text": "covers-3-intent-layers", "passed": true, "evidence": "Awareness: 'just got diagnosed with celiac now what'. Exploration: 'what i eat in a day gluten free'. Solution: 'best gluten free flour for baking'"}
+  ]
+}

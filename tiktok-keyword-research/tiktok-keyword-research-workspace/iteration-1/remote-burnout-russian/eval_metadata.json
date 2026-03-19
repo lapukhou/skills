@@ -1,0 +1,14 @@
+{
+  "eval_id": 2,
+  "eval_name": "remote-burnout-russian",
+  "prompt": "мне нужны ключевые слова для тиктока по теме выгорание на удалёнке, на русском языке",
+  "assertions": [
+    {"name": "has-all-7-sections", "description": "Output contains all 7 required sections: Direct Search Queries, Pain Points, Solution/How-To, Adjacent Topics, Conversational/Slang, Hashtags, Content Angles"},
+    {"name": "min-80-keywords", "description": "Total keyword/phrase count across all sections is at least 80"},
+    {"name": "correct-language", "description": "All keywords and phrases are in Russian"},
+    {"name": "has-hashtags", "description": "Contains hashtags with # symbol, split into high-volume, niche, and trending"},
+    {"name": "conversational-tone", "description": "Includes colloquial Russian phrases real people would type, not formal/academic language"},
+    {"name": "has-content-angles", "description": "Content Angle Ideas section has 5-10 specific video concepts with explanations"},
+    {"name": "covers-3-intent-layers", "description": "Keywords span awareness, exploration, and solution intent layers"}
+  ]
+}

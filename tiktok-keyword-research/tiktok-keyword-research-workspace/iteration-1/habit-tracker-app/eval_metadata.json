@@ -1,0 +1,14 @@
+{
+  "eval_id": 1,
+  "eval_name": "habit-tracker-app",
+  "prompt": "I'm launching a habit tracker app and want to grow organically on TikTok. Do keyword research for me — the audience is young professionals 22-30 who struggle with consistency. English keywords.",
+  "assertions": [
+    {"name": "has-all-7-sections", "description": "Output contains all 7 required sections: Direct Search Queries, Pain Points, Solution/How-To, Adjacent Topics, Conversational/Slang, Hashtags, Content Angles"},
+    {"name": "min-80-keywords", "description": "Total keyword/phrase count across all sections is at least 80"},
+    {"name": "correct-language", "description": "All keywords and phrases are in English"},
+    {"name": "has-hashtags", "description": "Contains hashtags with # symbol, split into high-volume, niche, and trending"},
+    {"name": "conversational-tone", "description": "Includes colloquial/slang phrases real people would type, not just formal terms"},
+    {"name": "has-content-angles", "description": "Content Angle Ideas section has 5-10 specific video concepts with explanations"},
+    {"name": "covers-3-intent-layers", "description": "Keywords span awareness (vague problems), exploration (browsing), and solution (specific answers) intent layers"}
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "skill_name": "tiktok-keyword-research",
+  "iteration": 1,
+  "configurations": [
+    {
+      "name": "with_skill",
+      "evals": [
+        {
+          "eval_name": "habit-tracker-app",
+          "pass_rate": 1.0,
+          "passed": 7,
+          "total": 7,
+          "time_seconds": 46.3,
+          "total_tokens": 11408
+        },
+        {
+          "eval_name": "remote-burnout-russian",
+          "pass_rate": 1.0,
+          "passed": 7,
+          "total": 7,
+          "time_seconds": 76.6,
+          "total_tokens": 11410
+        },
+        {
+          "eval_name": "gluten-free-recipes",
+          "pass_rate": 1.0,
+          "passed": 7,
+          "total": 7,
+          "time_seconds": 52.8,
+          "total_tokens": 11403
+        }
+      ],
+      "aggregate": {
+        "mean_pass_rate": 1.0,
+        "stddev_pass_rate": 0.0,
+        "mean_time_seconds": 58.6,
+        "stddev_time_seconds": 13.1,
+        "mean_tokens": 11407,
+        "stddev_tokens": 3
+      }
+    },
+    {
+      "name": "without_skill",
+      "evals": [
+        {
+          "eval_name": "habit-tracker-app",
+          "pass_rate": 0.714,
+          "passed": 5,
+          "total": 7,
+          "time_seconds": 90.1,
+          "total_tokens": 11339
+        },
+        {
+          "eval_name": "remote-burnout-russian",
+          "pass_rate": 0.714,
+          "passed": 5,
+          "total": 7,
+          "time_seconds": 40.3,
+          "total_tokens": 9763
+        },
+        {
+          "eval_name": "gluten-free-recipes",
+          "pass_rate": 0.714,
+          "passed": 5,
+          "total": 7,
+          "time_seconds": 67.2,
+          "total_tokens": 11540
+        }
+      ],
+      "aggregate": {
+        "mean_pass_rate": 0.714,
+        "stddev_pass_rate": 0.0,
+        "mean_time_seconds": 65.9,
+        "stddev_time_seconds": 20.5,
+        "mean_tokens": 10881,
+        "stddev_tokens": 784
+      }
+    }
+  ],
+  "delta": {
+    "pass_rate": "+0.286 (100% vs 71.4%)",
+    "time": "-7.3s faster with skill on average",
+    "tokens": "+526 tokens with skill on average"
+  },
+  "analyst_notes": [
+    "The skill achieves 100% pass rate across all 3 evals vs 71.4% without skill.",
+    "The two assertions that consistently fail without skill are 'has-all-7-sections' (structure) and either 'has-content-angles' or 'conversational-tone' — the skill enforces a specific output template that baselines deviate from.",
+    "The 'min-80-keywords', 'correct-language', and 'covers-3-intent-layers' assertions pass regardless of skill — these are non-discriminating and reflect Claude's baseline capability.",
+    "Interestingly, the skill version is slightly faster on average (58.6s vs 65.9s), likely because the clear structure reduces wasted exploration time.",
+    "The main value of the skill is enforcing consistent structure and ensuring the conversational/slang section gets proper attention rather than being folded into other categories."
+  ]
+}

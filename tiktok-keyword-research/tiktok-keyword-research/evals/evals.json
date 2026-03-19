@@ -1,0 +1,23 @@
+{
+  "skill_name": "tiktok-keyword-research",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I'm launching a habit tracker app and want to grow organically on TikTok. Do keyword research for me — the audience is young professionals 22-30 who struggle with consistency. English keywords.",
+      "expected_output": "Comprehensive keyword research document in markdown with 80+ keywords across 7 categories, English language, tailored to habit tracking / productivity niche for young professionals.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "мне нужны ключевые слова для тиктока по теме выгорание на удалёнке, на русском языке",
+      "expected_output": "Comprehensive keyword research document in markdown with 80+ keywords across 7 categories, all in Russian, covering remote work burnout niche.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "what are people searching for on tiktok about gluten free recipes and meal prep? i need hashtags and search terms to find viral content in this niche",
+      "expected_output": "Comprehensive keyword research document in markdown with 80+ keywords across 7 categories, English language, covering gluten-free recipes and meal prep niche.",
+      "files": []
+    }
+  ]
+}
