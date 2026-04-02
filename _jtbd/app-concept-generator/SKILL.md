@@ -210,15 +210,16 @@ Produce multiple files organized into a folder structure within the root folder 
 ├── job-map.md                           (input — already exists)
 ├── opportunity-scores.md                (input — already exists)
 ├── app-concepts-overview.md             (output — overview, comparison, recommendation)
-├── concept-1-<slug>/
+├── <id>-01-<slug>/
 │   └── concept.md                       (output — full concept brief)
-├── concept-2-<slug>/
+├── <id>-02-<slug>/
 │   └── concept.md                       (output — full concept brief)
-└── concept-3-<slug>/                    (optional — only if 3 concepts)
+└── <id>-03-<slug>/                      (optional — only if 3 concepts)
     └── concept.md                       (output — full concept brief)
 ```
 
-- `<slug>` = lowercase, hyphenated version of the concept name (e.g., `concept-1-gentle-wind-down`)
+- `<id>` = the use case ID from the root folder (e.g., `0024`)
+- `<slug>` = lowercase, hyphenated version of the concept name (e.g., `0024-01-gentle-wind-down`)
 - Create 2-3 concept folders depending on how many concepts are generated
 
 ---
@@ -239,11 +240,11 @@ core_job: "<core functional job>"
 title: "App Concepts — <use case title>"
 tags: [app-concepts, product-design]
 concepts:
-  - path: "concept-1-<slug>/concept.md"
+  - path: "<id>-01-<slug>/concept.md"
     name: "<Concept 1 Name>"
-  - path: "concept-2-<slug>/concept.md"
+  - path: "<id>-02-<slug>/concept.md"
     name: "<Concept 2 Name>"
-  - path: "concept-3-<slug>/concept.md"       # optional
+  - path: "<id>-03-<slug>/concept.md"         # optional
     name: "<Concept 3 Name>"                   # optional
 ---
 ```
@@ -307,9 +308,9 @@ concepts:
 
 | # | Concept | Strategy | Clusters Covered | Concept Brief |
 |---|---------|----------|------------------|---------------|
-| 1 | [Name] | [differentiated / dominant / disruptive] | [n of N] | [concept-1-<slug>/concept.md](concept-1-<slug>/concept.md) |
-| 2 | [Name] | [strategy] | [n of N] | [concept-2-<slug>/concept.md](concept-2-<slug>/concept.md) |
-| 3 | [Name] | [strategy] | [n of N] | [concept-3-<slug>/concept.md](concept-3-<slug>/concept.md) |
+| 1 | [Name] | [differentiated / dominant / disruptive] | [n of N] | [<id>-01-<slug>/concept.md](<id>-01-<slug>/concept.md) |
+| 2 | [Name] | [strategy] | [n of N] | [<id>-02-<slug>/concept.md](<id>-02-<slug>/concept.md) |
+| 3 | [Name] | [strategy] | [n of N] | [<id>-03-<slug>/concept.md](<id>-03-<slug>/concept.md) |
 
 ---
 
@@ -389,7 +390,7 @@ Each concept gets its own folder and file containing the full concept brief.
 
 ```yaml
 ---
-id: "<same id as the source use case>-concept-<N>"
+id: "<same id as the source use case>-0<N>"
 parent: "<path to app-concepts-overview.md>"
 concept_number: <N>
 concept_name: "<Concept Name>"

@@ -25,11 +25,11 @@ NNNN-slug/
   job-map.md                   ← Step 1 output
   opportunity-scores.md        ← Step 2 output
   app-concepts-overview.md     ← Step 3 output (overview, comparison, recommendation)
-  concept-1-<slug>/
+  <id>-01-<slug>/
     concept.md                 ← Step 3 output (full concept brief)
-  concept-2-<slug>/
+  <id>-02-<slug>/
     concept.md                 ← Step 3 output (full concept brief)
-  concept-3-<slug>/            ← optional (only if 3 concepts)
+  <id>-03-<slug>/              ← optional (only if 3 concepts)
     concept.md                 ← Step 3 output (full concept brief)
 ```
 
