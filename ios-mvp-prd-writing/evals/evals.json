@@ -1,0 +1,26 @@
+{
+  "skill_name": "ios-mvp-prd-writing",
+  "evals": [
+    {
+      "id": 1,
+      "name": "scroll-glass-disruptive-concept",
+      "prompt": "Turn this concept.md into an iOS MVP PRD: /Users/lapukhou_icloud/Documents/repo/use_cases/0019-bedtime-scroll/0019-02-scroll-glass/concept.md",
+      "expected_output": "A prd.md written at the eval output path containing Overview / Scope / Structure / Skeleton / Surface / Out of Scope top-level sections, with the Scroll Glass mechanics (Friction Glass, Off-Ramp, Bounded Feed, Drift Meter, Morning Replay) spec'd as features, flows, and views. No Onboarding, Metrics, Monetization, Technical Requirements, or Acquisition sections.",
+      "files": ["/Users/lapukhou_icloud/Documents/repo/use_cases/0019-bedtime-scroll/0019-02-scroll-glass/concept.md"]
+    },
+    {
+      "id": 2,
+      "name": "gentle-descent-differentiated-concept",
+      "prompt": "Draft an iOS MVP PRD from this concept: /Users/lapukhou_icloud/Documents/repo/use_cases/0019-bedtime-scroll/0019-01-gentle-descent/concept.md",
+      "expected_output": "A prd.md with all four Garrett planes (Scope/Structure/Skeleton/Surface), core flows as numbered step lists, every view with enumerated states, information architecture as a nav tree, no excluded sections.",
+      "files": ["/Users/lapukhou_icloud/Documents/repo/use_cases/0019-bedtime-scroll/0019-01-gentle-descent/concept.md"]
+    },
+    {
+      "id": 3,
+      "name": "tomorrows-rest-differentiated-concept",
+      "prompt": "I need a PRD spec'd out for iOS MVP. Input: /Users/lapukhou_icloud/Documents/repo/use_cases/0019-bedtime-scroll/0019-03-tomorrows-rest/concept.md",
+      "expected_output": "Terse, spec-style prd.md with Garrett-plane section structure, feature table mapping to concept mechanics, per-view specs with states, and the concept's 'What This Concept Does NOT Do' translated into an Out of Scope section.",
+      "files": ["/Users/lapukhou_icloud/Documents/repo/use_cases/0019-bedtime-scroll/0019-03-tomorrows-rest/concept.md"]
+    }
+  ]
+}

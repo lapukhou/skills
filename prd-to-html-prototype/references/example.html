@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Oath">
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%230F0D0B'/><circle cx='256' cy='256' r='150' fill='none' stroke='%23C9A36B' stroke-width='24'/><circle cx='256' cy='256' r='80' fill='%23C9A36B'/></svg>">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%230F0D0B'/><circle cx='256' cy='256' r='150' fill='none' stroke='%23C9A36B' stroke-width='24'/><circle cx='256' cy='256' r='80' fill='%23C9A36B'/></svg>">
+<title>The Oath</title>
+<style>
+  :root {
+    --bg: #0F0D0B;
+    --surface: #1A1714;
+    --surface-2: #252019;
+    --border: #2D2721;
+    --border-soft: #221E19;
+    --fg: #E8E2D8;
+    --fg-muted: #9E9588;
+    --fg-subtle: #635A4F;
+    --accent: #C9A36B;
+    --accent-dim: #8A7550;
+    --warn: #D17B5A;
+    --ok: #7FA676;
+    --frame: #6b5e2a;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #F5EDDF;
+      --surface: #EDE4D1;
+      --surface-2: #E2D6BC;
+      --border: #D4C6A5;
+      --border-soft: #E3D7BE;
+      --fg: #1F1814;
+      --fg-muted: #6B5D4B;
+      --fg-subtle: #9E8E79;
+      --accent: #7B5C2F;
+      --accent-dim: #A88A5C;
+      --warn: #A5563A;
+      --ok: #5A7F52;
+      --frame: #C9B68A;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    overscroll-behavior: none;
+    font-family: -apple-system, "SF Pro", "SF Pro Display", system-ui, sans-serif;
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+  }
+  body {
+    background: var(--frame);
+    display: grid;
+    place-items: center;
+  }
+  #app {
+    width: 100vw;
+    height: 100vh;
+    background: var(--bg);
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+  }
+  @media (min-width: 700px) {
+    #app {
+      width: 390px;
+      height: 844px;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    }
+  }
+
+  .view {
+    position: absolute;
+    inset: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateX(16px);
+    transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+    pointer-events: none;
+  }
+  .view.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  /* ========= Nav bar ========= */
+  .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 16px 8px;
+    min-height: 60px;
+    flex-shrink: 0;
+  }
+  .nav-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+  .nav-icon-btn {
+    width: 44px; height: 44px; border-radius: 22px;
+    display: grid; place-items: center;
+    background: transparent; border: 0; color: var(--fg); cursor: pointer;
+  }
+  .nav-icon-btn:active { opacity: 0.5; }
+  .nav-back {
+    display: flex; align-items: center; gap: 2px;
+    padding: 8px 12px 8px 8px; height: 44px;
+    border: 0; background: transparent; color: var(--accent);
+    font-family: inherit; font-size: 16px; cursor: pointer;
+  }
+  .nav-spacer { width: 44px; }
+
+  /* ========= V1 Home ========= */
+  .home-body {
+    flex: 1; display: flex; flex-direction: column;
+    padding: 0 24px;
+    overflow-y: auto;
+  }
+  .identity {
+    padding: 16px 0 28px;
+  }
+  .day-number {
+    font-size: 84px; font-weight: 200;
+    letter-spacing: -0.05em; line-height: 1;
+    color: var(--accent);
+  }
+  .day-sub {
+    font-size: 15px; color: var(--fg-muted); margin-top: 10px;
+    line-height: 1.4;
+  }
+  .streak-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; margin-top: 4px;
+    background: var(--surface); border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    cursor: pointer;
+  }
+  .streak-row:active { opacity: 0.7; }
+  .streak-row-label { font-size: 12px; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+  .streak-row-value { font-size: 24px; font-weight: 300; letter-spacing: -0.02em; margin-top: 6px; }
+
+  .timeline {
+    margin-top: 28px;
+  }
+  .timeline-label {
+    font-size: 12px; color: var(--fg-muted);
+    text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .timeline-days {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+  }
+  .day-cell {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 12px 0;
+    background: var(--surface); border: 1px solid var(--border-soft);
+    border-radius: 10px; cursor: pointer;
+    min-height: 72px;
+  }
+  .day-cell:active { opacity: 0.6; }
+  .day-cell-day { font-size: 10px; color: var(--fg-subtle); letter-spacing: 0.1em; font-weight: 600; text-transform: uppercase; }
+  .day-cell-mark {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: transparent; border: 1px solid var(--border);
+  }
+  .day-cell-mark.verified { background: var(--accent); border-color: var(--accent); }
+  .day-cell-mark.unverified { background: transparent; border-color: var(--fg-subtle); }
+  .day-cell-date { font-size: 13px; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .day-cell.today { border-color: var(--accent-dim); }
+  .day-cell.today .day-cell-date { color: var(--accent); font-weight: 600; }
+
+  .home-footer {
+    padding: 16px 24px 20px;
+    flex-shrink: 0;
+  }
+  .home-footer:empty { padding: 0; }
+  .arm-cta {
+    width: 100%; height: 56px;
+    border: 0; border-radius: 16px;
+    background: var(--accent); color: var(--bg);
+    font-family: inherit; font-size: 17px; font-weight: 600;
+    letter-spacing: -0.01em; cursor: pointer;
+    transition: transform 0.12s, opacity 0.12s;
+  }
+  .arm-cta:active { transform: scale(0.98); opacity: 0.85; }
+
+  /* ========= V1 Sealed card ========= */
+  .sealed-card {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .sealed-head {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--fg-muted);
+    text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;
+  }
+  .sealed-time {
+    font-size: 44px; font-weight: 300;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+    line-height: 1; color: var(--fg);
+  }
+  .sealed-mission { display: flex; align-items: flex-start; gap: 10px; }
+  .sealed-mission-icon { color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+  .sealed-mission-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .sealed-mission-label { font-size: 15px; color: var(--accent); font-weight: 500; }
+  .sealed-mission-intention {
+    font-size: 13px; color: var(--fg-muted); font-style: italic;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .sealed-footer { font-size: 12px; color: var(--fg-subtle); }
+
+  /* ========= V1 Permission banner ========= */
+  .permission-banner {
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid rgba(209, 123, 90, 0.5);
+    border-radius: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .permission-head { display: flex; align-items: center; gap: 8px; }
+  .permission-head-icon { color: var(--warn); flex-shrink: 0; }
+  .permission-head-title { font-size: 16px; font-weight: 600; color: var(--fg); }
+  .permission-body { font-size: 14px; color: var(--fg-muted); line-height: 1.5; }
+
+  /* ========= V2 Arm the Oath ========= */
+  .arm-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 24px 24px;
+  }
+  .step-indicator {
+    font-size: 12px; color: var(--fg-muted); letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
+  }
+  .step-title {
+    font-size: 28px; font-weight: 300; letter-spacing: -0.03em;
+    margin: 8px 0 8px; line-height: 1.15;
+  }
+  .step-sub {
+    font-size: 14px; color: var(--fg-muted); line-height: 1.5;
+    margin-bottom: 28px;
+  }
+
+  /* Step 1: wake time */
+  .time-display {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 20px 0;
+  }
+  .time-col {
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .time-btn {
+    width: 44px; height: 44px;
+    background: transparent; border: 0; color: var(--fg-subtle);
+    cursor: pointer; font-size: 14px;
+    display: grid; place-items: center;
+  }
+  .time-btn:active { color: var(--accent); }
+  .time-value {
+    font-size: 76px; font-weight: 200; letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums; line-height: 1;
+    padding: 8px 0; color: var(--fg);
+  }
+  .time-colon {
+    font-size: 76px; font-weight: 200; color: var(--fg-subtle);
+    line-height: 1; padding: 8px 4px;
+  }
+
+  /* Step 2: mission picker */
+  .segmented {
+    display: flex; padding: 4px; background: var(--surface);
+    border: 1px solid var(--border-soft); border-radius: 12px;
+    margin-bottom: 20px;
+  }
+  .segmented button {
+    flex: 1; height: 40px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--fg-muted);
+    font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .segmented button.active { background: var(--surface-2); color: var(--fg); }
+
+  .target-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px; background: var(--surface);
+    border: 1px solid var(--border-soft); border-radius: 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  .target-thumb {
+    width: 56px; height: 56px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: grid; place-items: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .target-info { flex: 1; min-width: 0; }
+  .target-label { font-size: 16px; color: var(--fg); font-weight: 500; }
+  .target-sub { font-size: 13px; color: var(--fg-muted); margin-top: 2px; }
+
+  .motion-option {
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft); border-radius: 12px;
+    margin-bottom: 8px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 56px;
+  }
+  .motion-option.active {
+    border-color: var(--accent-dim); background: rgba(201, 163, 107, 0.08);
+  }
+  .motion-option-label { font-size: 15px; }
+
+  /* Step 3: intention */
+  .intention-field {
+    width: 100%;
+    min-height: 120px;
+    padding: 16px 18px;
+    background: var(--surface); border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    color: var(--fg); font-family: inherit; font-size: 17px;
+    line-height: 1.5;
+    resize: none; outline: none;
+  }
+  .intention-field::placeholder { color: var(--fg-subtle); }
+  .intention-field:focus { border-color: var(--accent-dim); }
+  .intention-count {
+    font-size: 12px; color: var(--fg-subtle);
+    text-align: right; margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Step 4: obstacles */
+  .obstacle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px; min-height: 60px;
+    background: var(--surface); border: 1px solid var(--border-soft);
+    border-radius: 14px; margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .obstacle-label { font-size: 15px; }
+  .toggle {
+    width: 44px; height: 26px; border-radius: 13px;
+    background: var(--border); position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--fg); position: absolute; top: 2px; left: 2px;
+    transition: left 0.2s;
+  }
+  .obstacle.on .toggle { background: var(--accent); }
+  .obstacle.on .toggle::after { left: 20px; background: var(--bg); }
+
+  /* Step 5: readiness */
+  .readiness-header {
+    font-size: 14px; color: var(--fg-muted);
+    margin-bottom: 14px;
+  }
+  .check-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; min-height: 56px;
+    background: var(--surface); border: 1px solid var(--border-soft);
+    border-radius: 12px; margin-bottom: 8px;
+  }
+  .check-icon {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .check-icon.pass { background: rgba(127, 166, 118, 0.15); color: var(--ok); }
+  .check-icon.warn { background: rgba(209, 123, 90, 0.15); color: var(--warn); }
+  .check-info { flex: 1; min-width: 0; }
+  .check-name { font-size: 15px; }
+  .check-status { font-size: 13px; color: var(--fg-muted); margin-top: 2px; line-height: 1.35; }
+  .check-row.warn { cursor: pointer; }
+
+  /* Continue / Seal footer */
+  .arm-footer {
+    padding: 14px 24px 20px;
+    background: var(--bg);
+    border-top: 1px solid var(--border-soft);
+    flex-shrink: 0;
+  }
+  .continue-btn {
+    width: 100%; height: 56px; border: 0; border-radius: 16px;
+    background: var(--accent); color: var(--bg);
+    font-family: inherit; font-size: 17px; font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s, opacity 0.12s;
+  }
+  .continue-btn:active:not(:disabled) { transform: scale(0.98); opacity: 0.85; }
+  .continue-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+  .ack-btn {
+    width: 100%; height: 44px; margin-top: 8px;
+    background: transparent; border: 0; color: var(--accent);
+    font-family: inherit; font-size: 14px; cursor: pointer;
+  }
+  .ack-btn:active { opacity: 0.6; }
+
+  /* ========= V8 Day Detail ========= */
+  .detail-body {
+    flex: 1; overflow-y: auto;
+    padding: 4px 24px 32px;
+  }
+  .detail-date { font-size: 32px; font-weight: 300; letter-spacing: -0.03em; }
+  .detail-date-sub { font-size: 14px; color: var(--fg-muted); margin-top: 4px; }
+  .detail-section { margin-top: 24px; }
+  .detail-section-label {
+    font-size: 12px; color: var(--fg-muted);
+    letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .mission-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px; background: var(--surface);
+    border: 1px solid var(--border-soft); border-radius: 14px;
+  }
+  .intention-quote {
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    font-size: 17px; line-height: 1.5;
+    color: var(--fg);
+    position: relative;
+  }
+  .intention-quote::before {
+    content: '"'; position: absolute; top: -4px; left: 14px;
+    font-size: 48px; color: var(--accent); opacity: 0.6;
+    font-family: Georgia, serif; line-height: 1;
+  }
+  .intention-quote-text { padding-left: 18px; font-style: italic; }
+  .verification-row {
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .verification-item { display: flex; justify-content: space-between; font-size: 14px; }
+  .verification-key { color: var(--fg-muted); }
+  .verification-val { color: var(--fg); font-variant-numeric: tabular-nums; }
+  .reclaimed-hero {
+    padding: 22px; background: rgba(201, 163, 107, 0.08);
+    border: 1px solid var(--accent-dim);
+    border-radius: 14px; text-align: center;
+  }
+  .reclaimed-value {
+    font-size: 40px; font-weight: 300;
+    color: var(--accent); letter-spacing: -0.03em;
+  }
+  .reclaimed-label {
+    font-size: 13px; color: var(--fg-muted); margin-top: 6px;
+  }
+  .obstacle-state {
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .obstacle-state-row { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  .obstacle-state-row .mark { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+  .obstacle-state-row.on .mark { background: rgba(201, 163, 107, 0.15); color: var(--accent); }
+  .obstacle-state-row.off .mark { background: transparent; border: 1px solid var(--border); }
+  .obstacle-state-row.off { color: var(--fg-muted); }
+
+  /* ========= V9 Weekly Pattern ========= */
+  .pattern-body {
+    flex: 1; overflow-y: auto;
+    padding: 4px 24px 32px;
+  }
+  .pattern-title { font-size: 28px; font-weight: 300; letter-spacing: -0.03em; }
+  .pattern-sub { font-size: 14px; color: var(--fg-muted); margin-top: 4px; }
+
+  .pattern-chart {
+    margin-top: 24px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+  }
+  .chart-bars {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 10px; align-items: end; height: 120px;
+  }
+  .chart-bar-col {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%;
+    justify-content: flex-end;
+  }
+  .chart-bar {
+    width: 100%; background: var(--accent); border-radius: 4px 4px 0 0;
+    min-height: 6px;
+  }
+  .chart-bar.miss { background: var(--fg-subtle); opacity: 0.5; }
+  .chart-day { font-size: 11px; color: var(--fg-muted); letter-spacing: 0.06em; }
+  .chart-summary {
+    margin-top: 16px; padding-top: 16px;
+    border-top: 1px solid var(--border-soft);
+    display: flex; justify-content: space-between; font-size: 14px;
+  }
+  .chart-summary-val { color: var(--accent); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  .callouts-title {
+    font-size: 12px; color: var(--fg-muted);
+    letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600;
+    margin: 28px 0 12px;
+  }
+  .callout {
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+  .callout-pct {
+    font-size: 24px; font-weight: 400; letter-spacing: -0.02em;
+    color: var(--accent);
+  }
+  .callout-body {
+    font-size: 14px; color: var(--fg); line-height: 1.5;
+    margin-top: 6px;
+  }
+
+  .chevron-right {
+    width: 18px; height: 18px;
+    display: grid; place-items: center;
+    color: var(--fg-subtle);
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- V1 Home -->
+  <div class="view active" id="view-home">
+    <div class="navbar">
+      <div class="nav-title">The Oath</div>
+      <button class="nav-icon-btn" onclick="cycleHomeState()" aria-label="Cycle demo state">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="home-body">
+      <div class="identity">
+        <div class="day-number">42</div>
+        <div class="day-sub">Day of showing up for mornings.</div>
+      </div>
+
+      <div class="streak-row" onclick="showView('pattern')">
+        <div>
+          <div class="streak-row-label">This week</div>
+          <div class="streak-row-value">5 of 7 verified</div>
+        </div>
+        <svg width="48" height="48" viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3" style="color: var(--border)"/>
+          <circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3"
+                  stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="35.9"
+                  transform="rotate(-90 24 24)" style="color: var(--accent)"/>
+        </svg>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-label">Last 7 mornings</div>
+        <div class="timeline-days" id="timeline-days"></div>
+      </div>
+    </div>
+
+    <div class="home-footer" id="home-footer"></div>
+  </div>
+
+  <!-- V2 Arm the Oath -->
+  <div class="view" id="view-arm">
+    <div class="navbar">
+      <button class="nav-back" onclick="armBack()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        <span id="arm-back-label">Back</span>
+      </button>
+      <div class="step-indicator" id="step-indicator">1 of 5</div>
+      <div class="nav-spacer"></div>
+    </div>
+
+    <div class="arm-body" id="arm-body"></div>
+
+    <div class="arm-footer">
+      <button class="continue-btn" id="continue-btn" onclick="armContinue()">Continue</button>
+      <button class="ack-btn" id="ack-btn" style="display:none" onclick="ackWarning()">Acknowledge the warning anyway</button>
+    </div>
+  </div>
+
+  <!-- V8 Day Detail -->
+  <div class="view" id="view-detail">
+    <div class="navbar">
+      <button class="nav-back" onclick="showView('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Home
+      </button>
+      <div></div>
+      <div class="nav-spacer"></div>
+    </div>
+
+    <div class="detail-body">
+      <div class="detail-date" id="detail-date">Wednesday</div>
+      <div class="detail-date-sub" id="detail-date-sub">April 15, 2026</div>
+
+      <div class="detail-section">
+        <div class="detail-section-label">Mission</div>
+        <div class="mission-card">
+          <div class="target-thumb">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 7h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V7z"/>
+              <path d="M16 9h2a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-2"/>
+              <path d="M8 3v2M11 3v2M14 3v2"/>
+            </svg>
+          </div>
+          <div class="target-info">
+            <div class="target-label">Coffee machine</div>
+            <div class="target-sub">Photo mission · Kitchen</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-label">Intention</div>
+        <div class="intention-quote">
+          <div class="intention-quote-text">Ship the prototype before standup.</div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-label">Verification</div>
+        <div class="verification-row">
+          <div class="verification-item">
+            <span class="verification-key">Method</span>
+            <span class="verification-val">Photo match</span>
+          </div>
+          <div class="verification-item">
+            <span class="verification-key">Verified at</span>
+            <span class="verification-val">6:32 AM</span>
+          </div>
+          <div class="verification-item">
+            <span class="verification-key">Attempts</span>
+            <span class="verification-val">2</span>
+          </div>
+          <div class="verification-item">
+            <span class="verification-key">Re-fires</span>
+            <span class="verification-val">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="reclaimed-hero">
+          <div class="reclaimed-value">+ 28 min</div>
+          <div class="reclaimed-label">reclaimed vs. your snooze average</div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-label">Runway cleared the night before</div>
+        <div class="obstacle-state">
+          <div class="obstacle-state-row on">
+            <span class="mark">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+            </span>
+            <span>Clothes laid out</span>
+          </div>
+          <div class="obstacle-state-row on">
+            <span class="mark">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+            </span>
+            <span>Water bottle filled</span>
+          </div>
+          <div class="obstacle-state-row off">
+            <span class="mark"></span>
+            <span>Phone docked away from bed</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V9 Weekly Pattern -->
+  <div class="view" id="view-pattern">
+    <div class="navbar">
+      <button class="nav-back" onclick="showView('home')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Home
+      </button>
+      <div></div>
+      <div class="nav-spacer"></div>
+    </div>
+
+    <div class="pattern-body">
+      <div class="pattern-title">This week</div>
+      <div class="pattern-sub">April 13 – April 19, 2026</div>
+
+      <div class="pattern-chart">
+        <div class="chart-bars" id="chart-bars"></div>
+        <div class="chart-summary">
+          <span>Verified</span>
+          <span class="chart-summary-val">5 of 7</span>
+        </div>
+      </div>
+
+      <div class="callouts-title">Patterns</div>
+      <div class="callout">
+        <div class="callout-pct">84%</div>
+        <div class="callout-body">of Oaths armed before 11 PM ended in a verified wake this week.</div>
+      </div>
+      <div class="callout">
+        <div class="callout-pct">92% vs 74%</div>
+        <div class="callout-body">Photo missions outperformed motion missions on success rate.</div>
+      </div>
+      <div class="callout">
+        <div class="callout-pct">+ 32 min</div>
+        <div class="callout-body">average time reclaimed vs. your pre-Oath snooze baseline.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ========= Timeline data =========
+  const DAY_NAMES = {
+    13: 'Monday', 14: 'Tuesday', 15: 'Wednesday',
+    16: 'Thursday', 17: 'Friday', 18: 'Saturday', 19: 'Sunday',
+  };
+  const TIMELINE = [
+    { date: 13, day: 'M', status: 'verified' },
+    { date: 14, day: 'T', status: 'verified' },
+    { date: 15, day: 'W', status: 'verified' },
+    { date: 16, day: 'T', status: 'unverified' },
+    { date: 17, day: 'F', status: 'verified' },
+    { date: 18, day: 'S', status: 'unverified' },
+    { date: 19, day: 'S', status: 'verified', today: true },
+  ];
+
+  function renderTimeline() {
+    const root = document.getElementById('timeline-days');
+    root.innerHTML = TIMELINE.map(d => `
+      <div class="day-cell ${d.today ? 'today' : ''}" onclick="openDetail(${d.date})">
+        <div class="day-cell-day">${d.day}</div>
+        <div class="day-cell-mark ${d.status}"></div>
+        <div class="day-cell-date">${d.date}</div>
+      </div>
+    `).join('');
+  }
+
+  // ========= Home state (unarmed | sealed | permission) =========
+  const HOME_STATE_ORDER = ['unarmed', 'sealed', 'permission'];
+  let homeState = 'unarmed';
+  let sealedOath = null;
+  let missingPermission = 'Critical Alerts';
+
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function renderHomeState() {
+    const footer = document.getElementById('home-footer');
+    if (homeState === 'unarmed') {
+      footer.innerHTML = `<button class="arm-cta" onclick="startArm()">Arm tonight's Oath</button>`;
+    } else if (homeState === 'sealed') {
+      footer.innerHTML = sealedCardHTML();
+    } else if (homeState === 'permission') {
+      footer.innerHTML = permissionBannerHTML();
+    }
+  }
+
+  function setHomeState(s) { homeState = s; renderHomeState(); }
+
+  function cycleHomeState() {
+    const i = HOME_STATE_ORDER.indexOf(homeState);
+    setHomeState(HOME_STATE_ORDER[(i + 1) % HOME_STATE_ORDER.length]);
+  }
+
+  function sealedCardHTML() {
+    const o = sealedOath || {
+      wakeTime: '06:30',
+      mission: 'photo',
+      missionTarget: 'Coffee machine',
+      intention: 'Because the quiet hour is mine.',
+    };
+    const icon = o.mission === 'photo'
+      ? `<path d="M6 7h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V7z"/>
+         <path d="M16 9h2a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-2"/>
+         <path d="M8 3v2M11 3v2M14 3v2"/>`
+      : `<circle cx="12" cy="5" r="2"/>
+         <path d="M12 7v5M10 12h4M10 22l2-5 2 5"/>`;
+    return `
+      <div class="sealed-card">
+        <div class="sealed-head">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 10V7a6 6 0 1 1 12 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h8V7a4 4 0 0 0-8 0v3z"/>
+          </svg>
+          <span>Oath sealed</span>
+        </div>
+        <div class="sealed-time">${escapeHTML(o.wakeTime)}</div>
+        <div class="sealed-mission">
+          <svg class="sealed-mission-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            ${icon}
+          </svg>
+          <div class="sealed-mission-info">
+            <div class="sealed-mission-label">${escapeHTML(o.missionTarget)}</div>
+            ${o.intention ? `<div class="sealed-mission-intention">&ldquo;${escapeHTML(o.intention)}&rdquo;</div>` : ''}
+          </div>
+        </div>
+        <div class="sealed-footer">Settings locked until morning.</div>
+      </div>
+    `;
+  }
+
+  function permissionBannerHTML() {
+    const name = missingPermission;
+    return `
+      <div class="permission-banner">
+        <div class="permission-head">
+          <svg class="permission-head-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L1 21h22L12 2zm0 4.5L19.5 19h-15L12 6.5zm-1 4v4h2v-4h-2zm0 5v2h2v-2h-2z"/>
+          </svg>
+          <div class="permission-head-title">${escapeHTML(name)} needed</div>
+        </div>
+        <div class="permission-body">The Oath needs ${escapeHTML(name)} to fire through Silent and Do Not Disturb.</div>
+        <button class="arm-cta" onclick="setHomeState('unarmed')">Grant ${escapeHTML(name)}</button>
+      </div>
+    `;
+  }
+
+  function renderChart() {
+    const root = document.getElementById('chart-bars');
+    root.innerHTML = TIMELINE.map(d => {
+      const h = d.status === 'verified' ? (65 + (d.date * 7) % 30) : 22;
+      const cls = d.status === 'verified' ? '' : 'miss';
+      return `
+        <div class="chart-bar-col">
+          <div class="chart-bar ${cls}" style="height: ${h}%"></div>
+          <div class="chart-day">${d.day}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ========= View switching =========
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+  }
+
+  function openDetail(date) {
+    document.getElementById('detail-date').textContent = DAY_NAMES[date];
+    document.getElementById('detail-date-sub').textContent = `April ${date}, 2026`;
+    showView('detail');
+  }
+
+  // ========= Arm flow =========
+  let armStep = 1;
+  let wakeHour = 6;
+  let wakeMin = 30;
+  let mission = 'photo';
+  let motionChoice = '20 steps';
+  let intention = '';
+  let obstacles = [false, false, false];
+  let acknowledged = false;
+
+  function startArm() {
+    armStep = 1;
+    acknowledged = false;
+    renderArm();
+    showView('arm');
+  }
+
+  function armBack() {
+    if (armStep > 1) {
+      armStep--;
+      renderArm();
+    } else {
+      showView('home');
+    }
+  }
+
+  function armContinue() {
+    if (armStep < 5) {
+      armStep++;
+      renderArm();
+    } else {
+      // Seal → sealed state on home
+      sealedOath = {
+        wakeTime: `${String(wakeHour).padStart(2,'0')}:${String(wakeMin).padStart(2,'0')}`,
+        mission: mission,
+        missionTarget: mission === 'photo' ? 'Coffee machine' : motionChoice,
+        intention: intention,
+      };
+      setHomeState('sealed');
+      showView('home');
+    }
+  }
+
+  function ackWarning() {
+    acknowledged = true;
+    renderArm();
+  }
+
+  function renderArm() {
+    document.getElementById('step-indicator').textContent = armStep + ' of 5';
+    document.getElementById('arm-back-label').textContent = armStep === 1 ? 'Cancel' : 'Back';
+    const body = document.getElementById('arm-body');
+    const cta = document.getElementById('continue-btn');
+    const ack = document.getElementById('ack-btn');
+    ack.style.display = 'none';
+    cta.disabled = false;
+    cta.textContent = armStep === 5 ? 'Seal the Oath' : 'Continue';
+
+    if (armStep === 1) {
+      body.innerHTML = `
+        <div class="step-title">When do you wake?</div>
+        <div class="step-sub">This is the time your Oath fires. Once sealed, you cannot move it earlier or later tonight.</div>
+        <div class="time-display">
+          <div class="time-col">
+            <button class="time-btn" onclick="bumpTime('h', 1)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+            </button>
+            <div class="time-value" id="time-h">${String(wakeHour).padStart(2,'0')}</div>
+            <button class="time-btn" onclick="bumpTime('h', -1)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="time-colon">:</div>
+          <div class="time-col">
+            <button class="time-btn" onclick="bumpTime('m', 5)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+            </button>
+            <div class="time-value" id="time-m">${String(wakeMin).padStart(2,'0')}</div>
+            <button class="time-btn" onclick="bumpTime('m', -5)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    } else if (armStep === 2) {
+      body.innerHTML = `
+        <div class="step-title">How do you prove you're up?</div>
+        <div class="step-sub">Your alarm silences only when this mission completes. Choose once, commit tonight.</div>
+        <div class="segmented">
+          <button class="${mission==='photo'?'active':''}" onclick="setMission('photo')">Photo</button>
+          <button class="${mission==='motion'?'active':''}" onclick="setMission('motion')">Motion</button>
+        </div>
+        ${mission === 'photo' ? `
+          <div class="target-card">
+            <div class="target-thumb">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 7h10v8a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V7z"/>
+                <path d="M16 9h2a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-2"/>
+                <path d="M8 3v2M11 3v2M14 3v2"/>
+              </svg>
+            </div>
+            <div class="target-info">
+              <div class="target-label">Coffee machine</div>
+              <div class="target-sub">Registered in your kitchen</div>
+            </div>
+            <div class="chevron-right">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+          </div>
+          <div class="step-sub" style="margin:10px 2px 0;font-size:13px">Tap to change target or register a new one.</div>
+        ` : `
+          ${['20 steps', 'Climb the stairs', 'Walk to kitchen'].map(opt => `
+            <div class="motion-option ${motionChoice===opt?'active':''}" onclick="setMotion('${opt}')">
+              <span class="motion-option-label">${opt}</span>
+              ${motionChoice===opt ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A36B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>` : ''}
+            </div>
+          `).join('')}
+        `}
+      `;
+    } else if (armStep === 3) {
+      body.innerHTML = `
+        <div class="step-title">Why does tomorrow matter?</div>
+        <div class="step-sub">One line from tonight-you to morning-you. You will see it the moment you verify.</div>
+        <textarea class="intention-field" id="intention-input" maxlength="140"
+          placeholder="Write one sentence…"
+          oninput="onIntentionInput(this)">${intention.replace(/</g, '&lt;')}</textarea>
+        <div class="intention-count" id="intention-count">${intention.length} / 140</div>
+      `;
+      setTimeout(() => {
+        const el = document.getElementById('intention-input');
+        if (el) el.focus();
+      }, 120);
+    } else if (armStep === 4) {
+      const items = ['Clothes laid out', 'Water bottle filled', 'Phone docked away from bed'];
+      body.innerHTML = `
+        <div class="step-title">Clear the runway.</div>
+        <div class="step-sub">Optional. Each item is a decision removed from tomorrow morning.</div>
+        ${items.map((label, i) => `
+          <div class="obstacle ${obstacles[i]?'on':''}" onclick="toggleObstacle(${i})">
+            <span class="obstacle-label">${label}</span>
+            <div class="toggle"></div>
+          </div>
+        `).join('')}
+      `;
+    } else if (armStep === 5) {
+      const hasWarn = !acknowledged;
+      const warnStatus = acknowledged
+        ? '5 of 5 — warning acknowledged.'
+        : '4 of 5 checks pass.';
+      body.innerHTML = `
+        <div class="step-title">Ready to seal?</div>
+        <div class="readiness-header">${warnStatus}</div>
+        ${checkRow('pass', 'Notifications', 'Allowed')}
+        ${checkRow('pass', 'Critical Alerts', 'Granted — alarm will fire through Silent and Focus')}
+        ${acknowledged
+          ? checkRow('pass', 'Do Not Disturb', 'Acknowledged — Critical Alerts overrides')
+          : checkRow('warn', 'Do Not Disturb', 'On. Critical Alerts will still fire. Tap to review.')}
+        ${checkRow('pass', 'Ringer volume', '90% — well above threshold')}
+        ${checkRow('pass', 'Battery', '78% — plug in overnight')}
+      `;
+      cta.disabled = hasWarn;
+      ack.style.display = hasWarn ? 'block' : 'none';
+    }
+  }
+
+  function checkRow(kind, name, status) {
+    const icon = kind === 'pass'
+      ? `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>`
+      : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 8v5"/><circle cx="12" cy="16.5" r="1" fill="currentColor"/></svg>`;
+    return `
+      <div class="check-row ${kind}">
+        <div class="check-icon ${kind}">${icon}</div>
+        <div class="check-info">
+          <div class="check-name">${name}</div>
+          <div class="check-status">${status}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function bumpTime(which, delta) {
+    if (which === 'h') {
+      wakeHour = (wakeHour + delta + 24) % 24;
+      document.getElementById('time-h').textContent = String(wakeHour).padStart(2,'0');
+    } else {
+      wakeMin = (wakeMin + delta + 60) % 60;
+      document.getElementById('time-m').textContent = String(wakeMin).padStart(2,'0');
+    }
+  }
+
+  function setMission(m) { mission = m; renderArm(); }
+  function setMotion(m) { motionChoice = m; renderArm(); }
+  function toggleObstacle(i) { obstacles[i] = !obstacles[i]; renderArm(); }
+  function onIntentionInput(el) {
+    intention = el.value;
+    document.getElementById('intention-count').textContent = `${intention.length} / 140`;
+  }
+
+  renderTimeline();
+  renderChart();
+  renderHomeState();
+</script>
+</body>
+</html>
