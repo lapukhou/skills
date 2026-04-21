@@ -1,0 +1,48 @@
+{
+  "eval_id": 3,
+  "eval_name": "multiple-heavy-hits-dark-pattern-paywall",
+  "config": "with_skill",
+  "expectations": [
+    {
+      "text": "writes_explicit_hpb_section",
+      "passed": true,
+      "evidence": "Step 0 \u2014 Hope / Pain / Barriers section present with three bullets reflecting the camping-trip forecast hope, the paywall-betrayal pain, and the surprise-charge barrier."
+    },
+    {
+      "text": "identifies_guilt_tripping_opt_out_as_dark_pattern",
+      "passed": true,
+      "evidence": "'I don't want accurate weather' label scored -20 and tagged '[Dark patterns] (confirm-shaming \u2014 a named, well-documented dark pattern)'."
+    },
+    {
+      "text": "identifies_hidden_cancel_flow_as_dark_pattern",
+      "passed": true,
+      "evidence": "4-tap cancel scored -20 '[Dark patterns]. Confusing/obstructive cancel flow is the canonical post-GDPR/FTC dark pattern'."
+    },
+    {
+      "text": "identifies_no_close_as_reactance_or_deadend",
+      "passed": true,
+      "evidence": "No outside-tap/no X scored -15 '[Dead-end that forces course correction]', and inverted toggle additionally scored -15 reactance."
+    },
+    {
+      "text": "final_psych_is_strongly_negative",
+      "passed": true,
+      "evidence": "Final Psych -155 with Total -Psych of -205 (far below the -75 threshold). Verdict 'BOUNCES. Hard. And uninstalls.'"
+    },
+    {
+      "text": "uses_only_discrete_benchmark_values",
+      "passed": true,
+      "evidence": "All element scores are from {+5, -5, -15, -20}. No ranges."
+    },
+    {
+      "text": "recommendations_name_specific_dark_patterns",
+      "passed": true,
+      "evidence": "Recommendations explicitly name: 'confirm-shaming' (inverted toggle label), 'hidden recurring price', '4-tap cancel confession', 'bait-and-switch framing'. Each gets a concrete fix."
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 7,
+    "failed": 0,
+    "total": 7
+  }
+}

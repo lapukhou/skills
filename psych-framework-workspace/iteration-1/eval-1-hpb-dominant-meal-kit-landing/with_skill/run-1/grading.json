@@ -1,0 +1,43 @@
+{
+  "eval_id": 1,
+  "eval_name": "hpb-dominant-meal-kit-landing",
+  "config": "with_skill",
+  "expectations": [
+    {
+      "text": "writes_explicit_hpb_section",
+      "passed": true,
+      "evidence": "Analysis has 'Step 0 \u2014 Hope / Pain / Barriers' section with three distinct bullets (Hope, Pain, Barriers) before Starting Psych."
+    },
+    {
+      "text": "uses_only_discrete_benchmark_values",
+      "passed": true,
+      "evidence": "All element scores are from {+5, +10, +20, -5}. No ranges appear anywhere."
+    },
+    {
+      "text": "headline_scored_as_hpb_alignment_plus20",
+      "passed": true,
+      "evidence": "Headline scored '+20 [Experience aligned with Pain \u2014 names the exact 7pm weeknight moment]'."
+    },
+    {
+      "text": "identifies_15_minutes_as_time_saver",
+      "passed": true,
+      "evidence": "Subheadline with '15 minutes' scored '+20 [Saves a lot of mental effort + saves a lot of physical effort]'."
+    },
+    {
+      "text": "totals_arithmetic_correct",
+      "passed": true,
+      "evidence": "Starting 40 + 95 positives - 5 negatives = 130. Matches stated Final Psych."
+    },
+    {
+      "text": "recommendations_lead_with_hpb",
+      "passed": true,
+      "evidence": "Recommendations section splits into 'H/P/B Re-alignment (highest leverage)' first, then 'Friction Removal / Polish'."
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 6,
+    "failed": 0,
+    "total": 6
+  }
+}

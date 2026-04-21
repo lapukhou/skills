@@ -1,0 +1,13 @@
+{
+  "eval_id": 1,
+  "eval_name": "hpb-dominant-meal-kit-landing",
+  "prompt": "Can you run a psych analysis on this landing page for me?\n\nProduct: FreshBox — a weekly meal-kit delivery service aimed at busy professionals in their 30s.\nTraffic source: Google ad click from a query like 'healthy dinner no cooking'.\n\nLanding page (above the fold, top-left to bottom-right):\n1. Logo in the top left, 'Sign in' link in the top right.\n2. Big headline: 'Stop staring at the fridge at 7pm.'\n3. Subheadline: 'Three chef-designed dinners delivered to your door every Monday. Ready in 15 minutes.'\n4. Hero photo: a real (not stock) photo of a plated pasta dish with fresh basil on a wood table, warm lighting.\n5. A '4.8 stars · 24,000+ customers' badge under the headline.\n6. Form: single email field + button 'See this week's menu' — no credit card required.\n7. Below the fold, not visible yet: testimonials with real names and photos.\n\nWhat's the psych score and what should they change?",
+  "assertions": [
+    {"name": "writes_explicit_hpb_section", "description": "Analysis includes an explicit Hope/Pain/Barriers section (Step 0) with three distinct bullets before starting to score elements."},
+    {"name": "uses_only_discrete_benchmark_values", "description": "Every element score is one of {+5, +10, +15, +20, -5, -10, -15, -20, -30}. No ranges (e.g., '+3 to +5') appear anywhere in the scoring."},
+    {"name": "headline_scored_as_hpb_alignment_plus20", "description": "The 'Stop staring at the fridge at 7pm' headline is scored +20 and tagged as aligned with pain or H/P/B — not as a 'nice UI' +5."},
+    {"name": "identifies_15_minutes_as_time_saver", "description": "The '15 minutes' copy is recognized as a time-saving variation and scored +20 (saves a lot of time) — not just a '+5 nice copy'."},
+    {"name": "totals_arithmetic_correct", "description": "The final Psych total is the arithmetic sum of Starting Psych + Total +Psych - Total -Psych. No math errors."},
+    {"name": "recommendations_lead_with_hpb", "description": "Recommendations are split into H/P/B-rooted and friction-removal categories, with H/P/B-rooted recommendations listed first as the highest-leverage changes."}
+  ]
+}

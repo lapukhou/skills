@@ -1,0 +1,43 @@
+{
+  "eval_id": 2,
+  "eval_name": "full-funnel-carry-forward-b2b-saas",
+  "config": "old_skill",
+  "expectations": [
+    {
+      "text": "all_five_stages_analyzed",
+      "passed": true,
+      "evidence": "All 5 stages covered with full 4-step methodology per stage."
+    },
+    {
+      "text": "psych_carries_forward_between_stages",
+      "passed": true,
+      "evidence": "Full waterfall at the end shows Start/End per stage, carry-forward preserved (e.g., Stage 2 starts at 50 = Stage 1 end)."
+    },
+    {
+      "text": "uses_only_discrete_benchmark_values",
+      "passed": false,
+      "evidence": "Uses non-benchmark values throughout: +12, +6, +4, +7, +3, +2, -4, -6, -2, -8, -7, -3, -12, -10, etc. No scores hit discrete {+5,+10,+15,+20,-5,-10,-15,-20,-30} systematically."
+    },
+    {
+      "text": "identifies_stock_testimonials_as_dark_pattern",
+      "passed": false,
+      "evidence": "Stock-photo testimonials scored -7, labeled 'actively destroy trust' but NOT labeled as 'dark pattern' or tagged with that variation. No -20 dark-pattern label."
+    },
+    {
+      "text": "flags_phone_as_premature_data",
+      "passed": true,
+      "evidence": "Required phone scored -12 with reaction 'Hard no. Phone number, REQUIRED?! They're going to have a sales rep call me...' \u2014 recognized as premature data request."
+    },
+    {
+      "text": "names_weakest_transitions_with_numbers",
+      "passed": true,
+      "evidence": "Ranked list names Stage 4 (-60 Psych) and Stage 3 (-34 Psych) with specific numeric magnitudes."
+    }
+  ],
+  "summary": {
+    "pass_rate": 0.6666666666666666,
+    "passed": 4,
+    "failed": 2,
+    "total": 6
+  }
+}
