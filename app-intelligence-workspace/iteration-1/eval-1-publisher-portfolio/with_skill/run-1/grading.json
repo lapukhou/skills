@@ -1,0 +1,39 @@
+{
+  "expectations": [
+    {
+      "text": "Identifies ChatOn AI as top performer (cash cow ~$3-4M/mo)",
+      "passed": true,
+      "evidence": "ChatOn mentioned"
+    },
+    {
+      "text": "Lists at least 10 AIBY apps with revenue figures",
+      "passed": true,
+      "evidence": "106 table rows"
+    },
+    {
+      "text": "Discusses cash-cow dependency / portfolio concentration",
+      "passed": true,
+      "evidence": "concentration discussed"
+    },
+    {
+      "text": "Surfaces recent releases (last 12 months) and assesses success",
+      "passed": true,
+      "evidence": "2025/2026 releases mentioned"
+    },
+    {
+      "text": "Output is structured markdown with table/list of apps",
+      "passed": true,
+      "evidence": "tables/headings present"
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  },
+  "execution_metrics": {
+    "total_tool_calls": 0,
+    "errors_encountered": 0
+  }
+}

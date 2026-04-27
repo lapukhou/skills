@@ -1,0 +1,39 @@
+{
+  "expectations": [
+    {
+      "text": "Identifies app as BrainGain (Apple ID 6475691697)",
+      "passed": true,
+      "evidence": "BrainGain found"
+    },
+    {
+      "text": "Reports worldwide 30d revenue with USD amount",
+      "passed": true,
+      "evidence": "USD revenue mentioned"
+    },
+    {
+      "text": "Reports MoM% computed correctly (not raw monthly_change value as percent — i.e. MoM in single/double digits, not 1000+)",
+      "passed": false,
+      "evidence": "No MoM values found"
+    },
+    {
+      "text": "Includes top countries by revenue with USD amounts",
+      "passed": true,
+      "evidence": "country codes + $ found"
+    },
+    {
+      "text": "Output is structured markdown with headings or tables",
+      "passed": true,
+      "evidence": "tables/headings present"
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 1,
+    "total": 5,
+    "pass_rate": 0.8
+  },
+  "execution_metrics": {
+    "total_tool_calls": 0,
+    "errors_encountered": 0
+  }
+}

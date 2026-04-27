@@ -1,0 +1,323 @@
+{
+  "metadata": {
+    "skill_name": "app-intelligence",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-04-25T20:33:48Z",
+    "evals_run": [
+      0,
+      1,
+      2
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 194.7,
+        "tokens": 67457,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Identifies app as BrainGain (Apple ID 6475691697)",
+          "passed": true,
+          "evidence": "BrainGain found"
+        },
+        {
+          "text": "Reports worldwide 30d revenue with USD amount",
+          "passed": true,
+          "evidence": "USD revenue mentioned"
+        },
+        {
+          "text": "Reports MoM% computed correctly (not raw monthly_change value as percent \u2014 i.e. MoM in single/double digits, not 1000+)",
+          "passed": false,
+          "evidence": "No MoM values found"
+        },
+        {
+          "text": "Includes top countries by revenue with USD amounts",
+          "passed": true,
+          "evidence": "country codes + $ found"
+        },
+        {
+          "text": "Output is structured markdown with headings or tables",
+          "passed": true,
+          "evidence": "tables/headings present"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 491.8,
+        "tokens": 66990,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Identifies ChatOn AI as top performer (cash cow ~$3-4M/mo)",
+          "passed": true,
+          "evidence": "ChatOn mentioned"
+        },
+        {
+          "text": "Lists at least 10 AIBY apps with revenue figures",
+          "passed": true,
+          "evidence": "106 table rows"
+        },
+        {
+          "text": "Discusses cash-cow dependency / portfolio concentration",
+          "passed": true,
+          "evidence": "concentration discussed"
+        },
+        {
+          "text": "Surfaces recent releases (last 12 months) and assesses success",
+          "passed": true,
+          "evidence": "2025/2026 releases mentioned"
+        },
+        {
+          "text": "Output is structured markdown with table/list of apps",
+          "passed": true,
+          "evidence": "tables/headings present"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 224.5,
+        "tokens": 57775,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Lists at least 10 brain-training subscription apps with revenue",
+          "passed": true,
+          "evidence": "90 apps in tables"
+        },
+        {
+          "text": "Includes well-known leaders (Impulse, Elevate, Lumosity, Clever, etc.)",
+          "passed": true,
+          "evidence": "5/5 leaders: ['impulse', 'elevate', 'lumosity', 'clever', 'peak']"
+        },
+        {
+          "text": "MoM% values are reasonable (within \u00b1200% for stable apps, not raw delta values like +5000% / +35000%)",
+          "passed": false,
+          "evidence": "No MoM values found"
+        },
+        {
+          "text": "Counts/classifies growing vs flat vs declining apps",
+          "passed": true,
+          "evidence": "classification words present"
+        },
+        {
+          "text": "Diagnoses whether niche is growing or mature based on data",
+          "passed": true,
+          "evidence": "verdict present"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 141.5,
+        "tokens": 44264,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Identifies app as BrainGain (Apple ID 6475691697)",
+          "passed": true,
+          "evidence": "BrainGain found"
+        },
+        {
+          "text": "Reports worldwide 30d revenue with USD amount",
+          "passed": true,
+          "evidence": "USD revenue mentioned"
+        },
+        {
+          "text": "Reports MoM% computed correctly (not raw monthly_change value as percent \u2014 i.e. MoM in single/double digits, not 1000+)",
+          "passed": true,
+          "evidence": "MoM looks reasonable"
+        },
+        {
+          "text": "Includes top countries by revenue with USD amounts",
+          "passed": true,
+          "evidence": "country codes + $ found"
+        },
+        {
+          "text": "Output is structured markdown with headings or tables",
+          "passed": true,
+          "evidence": "tables/headings present"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 410.9,
+        "tokens": 70057,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Identifies ChatOn AI as top performer (cash cow ~$3-4M/mo)",
+          "passed": true,
+          "evidence": "ChatOn mentioned"
+        },
+        {
+          "text": "Lists at least 10 AIBY apps with revenue figures",
+          "passed": true,
+          "evidence": "188 table rows"
+        },
+        {
+          "text": "Discusses cash-cow dependency / portfolio concentration",
+          "passed": true,
+          "evidence": "concentration discussed"
+        },
+        {
+          "text": "Surfaces recent releases (last 12 months) and assesses success",
+          "passed": true,
+          "evidence": "2025/2026 releases mentioned"
+        },
+        {
+          "text": "Output is structured markdown with table/list of apps",
+          "passed": true,
+          "evidence": "tables/headings present"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 456.1,
+        "tokens": 64773,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Lists at least 10 brain-training subscription apps with revenue",
+          "passed": true,
+          "evidence": "65 apps in tables"
+        },
+        {
+          "text": "Includes well-known leaders (Impulse, Elevate, Lumosity, Clever, etc.)",
+          "passed": true,
+          "evidence": "5/5 leaders: ['impulse', 'elevate', 'lumosity', 'clever', 'peak']"
+        },
+        {
+          "text": "MoM% values are reasonable (within \u00b1200% for stable apps, not raw delta values like +5000% / +35000%)",
+          "passed": false,
+          "evidence": "No MoM values found"
+        },
+        {
+          "text": "Counts/classifies growing vs flat vs declining apps",
+          "passed": true,
+          "evidence": "classification words present"
+        },
+        {
+          "text": "Diagnoses whether niche is growing or mature based on data",
+          "passed": true,
+          "evidence": "verdict present"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 0.8667,
+        "stddev": 0.1155,
+        "min": 0.8,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 303.6667,
+        "stddev": 163.6081,
+        "min": 194.7,
+        "max": 491.8
+      },
+      "tokens": {
+        "mean": 64074.0,
+        "stddev": 5460.0891,
+        "min": 57775,
+        "max": 67457
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.9333,
+        "stddev": 0.1155,
+        "min": 0.8,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 336.1667,
+        "stddev": 170.0944,
+        "min": 141.5,
+        "max": 456.1
+      },
+      "tokens": {
+        "mean": 59698.0,
+        "stddev": 13624.8461,
+        "min": 44264,
+        "max": 70057
+      }
+    },
+    "delta": {
+      "pass_rate": "-0.07",
+      "time_seconds": "-32.5",
+      "tokens": "+4376"
+    }
+  },
+  "notes": []
+}

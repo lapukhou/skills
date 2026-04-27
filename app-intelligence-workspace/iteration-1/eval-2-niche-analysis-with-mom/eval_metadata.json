@@ -1,0 +1,13 @@
+{
+  "eval_id": 2,
+  "eval_name": "niche-analysis-with-mom",
+  "prompt": "Хочу разобраться с нишей brain training в iOS. Возьми только подписочные приложения с 'brain' в названии, отсортируй по выручке за последние 30 дней, покажи топ-15 и для каждого посчитай реальный MoM%. Важно: ниша или растёт, или зрелая? Если растёт — кто конкретно тянет вверх, если зрелая — кто проседает.",
+  "expected_output": "Top-15 brain-training subscription apps with correctly computed MoM%, growth/decline classification, niche health assessment.",
+  "assertions": [
+    {"text": "Lists at least 10 brain-training subscription apps with revenue", "kind": "qualitative"},
+    {"text": "Includes well-known leaders (Impulse, Elevate, Lumosity, Clever, etc.)", "kind": "qualitative"},
+    {"text": "MoM% values are reasonable (within ±200% for stable apps, not raw delta values like +5000% / +35000%)", "kind": "qualitative"},
+    {"text": "Counts/classifies growing vs flat vs declining apps", "kind": "qualitative"},
+    {"text": "Diagnoses whether niche is growing or mature based on data", "kind": "qualitative"}
+  ]
+}

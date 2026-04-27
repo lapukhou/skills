@@ -1,0 +1,12 @@
+{
+  "eval_id": 0,
+  "eval_name": "single-app-deep-dive",
+  "prompt": "У меня вот такое приложение в App Store: 6475691697. Расскажи, сколько оно зарабатывает в месяц, в каких странах основной revenue, и какой там MoM по выручке. Свежий Apple ID, должна быть новая инфа.",
+  "assertions": [
+    {"text": "Identifies app as BrainGain (Apple ID 6475691697)", "kind": "qualitative"},
+    {"text": "Reports worldwide 30d revenue with USD amount", "kind": "qualitative"},
+    {"text": "Reports MoM% computed correctly (not raw monthly_change value as percent — i.e. MoM in single/double digits, not 1000+)", "kind": "qualitative"},
+    {"text": "Includes top countries by revenue with USD amounts", "kind": "qualitative"},
+    {"text": "Output is structured markdown with headings or tables", "kind": "qualitative"}
+  ]
+}
