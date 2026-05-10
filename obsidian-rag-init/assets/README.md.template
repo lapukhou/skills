@@ -1,0 +1,37 @@
+# {{TOPIC}} — Knowledge Base
+
+A personal knowledge base on {{TOPIC_LOWERCASE}}.
+Built on the LLM-as-author pattern: **the LLM authors the wiki, the human reads and asks questions.**
+
+## Structure
+
+```
+.
+├── raw/              # Flat inbox — read-only for the LLM. Dump anything: articles, PDFs, notes.
+│   └── images/       #   Images (Obsidian Web Clipper drops them here automatically)
+│
+├── wiki/             # LLM-authored, organized by category
+│   ├── _master-index.md         #   Top-level table of contents
+│   └── <category>/              #   One folder per category
+│       ├── _index.md            #     Category-level index
+│       └── *.md                 #     Articles authored by the LLM
+│
+└── outputs/          # Q&A artifacts (reports, charts, slide decks)
+```
+
+## Rules
+
+- **`raw/`** — flat inbox, immutable source. The human dumps files here; the LLM only reads.
+- **`wiki/`** — the LLM's domain. The human does not edit `wiki/` files directly — otherwise the invariant "wiki is derived from raw/" breaks.
+- **`outputs/`** — Q&A artifacts. Useful results often get filed back into `wiki/` to enrich the base.
+
+## Workflow
+
+1. Drop sources into `raw/` (Web Clipper handles images automatically into `raw/images/`).
+2. Ask the LLM to "compile" — it reads new material and updates `wiki/`, placing articles in the appropriate category folder.
+3. Ask questions — the LLM walks `wiki/` (and `raw/` when needed) and writes answers into `outputs/`.
+4. Periodically ask for a "lint" — find contradictions, gaps, candidates for new articles.
+
+## Viewing
+
+Opens as an Obsidian vault. `[[wiki-links]]` work between articles regardless of folder. `_master-index.md` and per-category `_index.md` files sort to the top of their folders thanks to the underscore prefix.

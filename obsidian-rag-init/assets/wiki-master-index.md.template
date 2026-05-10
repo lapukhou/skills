@@ -1,0 +1,30 @@
+---
+title: {{TOPIC}} — Master Index
+type: index
+updated: {{DATE}}
+---
+
+# {{TOPIC}} — Wiki
+
+Top-level table of contents. Per-category indexes live one level down at `<category>/_index.md`.
+
+## Categories
+
+{{TAXONOMY_LINKS}}
+
+---
+
+## Sources in `raw/`
+
+> Updated on every compilation. Each entry: `` `raw/<path>` — `sha256:<first-16-hex>` — YYYY-MM-DD ``.
+> The hash is the change-detection key: on next compile, files whose hash differs are re-read and any articles citing them are updated. `raw/images/` is excluded from the registry.
+
+*empty — drop sources into `raw/`*
+
+---
+
+## Open questions / TODO
+
+> The LLM records gaps and candidates for new articles here.
+
+*empty*

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root {
+    --ivory:    #FAF9F5;
+    --paper:    #FFFFFF;
+    --slate:    #141413;
+
+    --clay:     #D97757;
+    --clay-d:   #B85C3E;
+    --oat:      #E3DACC;
+    --olive:    #788C5D;
+    --rust:     #B04A3F;
+
+    --gray-100: #F0EEE6;
+    --gray-200: #E6E3DA;
+    --gray-300: #D1CFC5;
+    --gray-500: #87867F;
+    --gray-700: #3D3D3A;
+
+    --serif: ui-serif, Georgia, "Times New Roman", Times, serif;
+    --sans:  system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono:  ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+    --r-row: 8px;
+    --r-panel: 12px;
+    --r-card: 14px;
+    --r-pill: 999px;
+
+    --border: 1.5px solid var(--gray-300);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ivory);
+    color: var(--slate);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 920px;       /* tune per recipe: 760 for prose, 1120+ for grids */
+    margin: 0 auto;
+    padding: 64px 32px 120px;
+  }
+
+  /* ── typography ────────────────────────── */
+  h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 38px;
+    letter-spacing: -0.012em;
+    margin: 0 0 8px;
+  }
+  h1 em { font-style: italic; color: var(--clay); }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+  }
+  p { margin: 0 0 14px; color: var(--gray-700); }
+  a { color: var(--clay); text-decoration-color: var(--oat); text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--clay); }
+  code { font-family: var(--mono); font-size: 0.9em; color: var(--gray-700); }
+
+  /* ── eyebrow ─────────────────────────────
+     Small mono uppercase label above a headline,
+     with a short clay bar to its left.            */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 18px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 24px;
+    height: 1.5px;
+    background: var(--clay);
+  }
+
+  /* ── header / sections ──────────────────── */
+  header.page-head {
+    padding-bottom: 28px;
+    border-bottom: var(--border);
+    margin-bottom: 40px;
+  }
+  section {
+    margin-bottom: 56px;
+  }
+  section > h2 + .sub {
+    color: var(--gray-500);
+    font-size: 14px;
+    margin: 0 0 20px;
+  }
+
+  /* ── paper panel ─────────────────────────
+     The workhorse: a white card on the ivory page.  */
+  .panel {
+    background: var(--paper);
+    border: var(--border);
+    border-radius: var(--r-panel);
+    padding: 22px 24px;
+  }
+  .panel + .panel { margin-top: 14px; }
+  .panel.accent {
+    border-left: 4px solid var(--clay);
+    padding-left: 22px;
+  }
+
+  /* ── mono meta line ────────────────────── */
+  .meta {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--gray-500);
+    letter-spacing: 0.01em;
+  }
+
+  /* ── pill ────────────────────────────────
+     Useful as status badge or capsule link.      */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: var(--border);
+    border-radius: var(--r-pill);
+    padding: 4px 10px;
+    background: var(--paper);
+    color: var(--gray-700);
+  }
+  .pill.good { color: var(--olive); border-color: var(--olive); }
+  .pill.bad  { color: var(--rust);  border-color: var(--rust); }
+  .pill.now  { color: var(--slate); border-color: var(--slate); }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="page-head">
+    <div class="eyebrow">__EYEBROW__</div>
+    <h1>__TITLE__</h1>
+    <p class="meta">__META__</p>
+  </header>
+
+  <section>
+    <h2>__SECTION_TITLE__</h2>
+    <div class="panel">
+      __CONTENT__
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>
