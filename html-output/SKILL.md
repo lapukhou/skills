@@ -29,6 +29,36 @@ One `.html` file. No build step. No external CSS or JS. No CDN scripts unless th
 
 Save it with a descriptive kebab-case name: `pr-247-review.html`, `q4-status.html`, `rate-limiting-explainer.html`. If the user gave you a directory, save it there. Otherwise ask, or default to the current working directory.
 
+### Inlining images (and other binary assets)
+
+"Self-contained" extends to images. If the project has images on disk (an `images/` folder, screenshots the user dropped in, downloaded assets), **do not reference them as `<img src="images/foo.png">`** — that breaks the single-file promise the moment the `.html` is emailed, AirDropped, or moved. Inline every binary asset as a `data:` URI:
+
+```html
+<img src="data:image/png;base64,iVBORw0KGgo…">
+```
+
+How: read the file's bytes, base64-encode, prefix with `data:<mime>;base64,`. In Python:
+
+```python
+import base64, mimetypes, pathlib
+p = pathlib.Path("images/foo.png")
+mime = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
+b64  = base64.b64encode(p.read_bytes()).decode("ascii")
+uri  = f"data:{mime};base64,{b64}"   # → put this in src="…"
+```
+
+Same technique works for SVG (`image/svg+xml`), GIF (`image/gif`), fonts (`font/woff2`), PDF (`application/pdf`), small audio/video clips. base64 inflates payload by ~33% — for a handful of UI screenshots this is invisible; for a 50 MB asset bundle it produces a ~67 MB file. Both are fine for a deliverable a human opens once; if the asset library is hundreds of MB, surface that to the user before bundling.
+
+If the input is already inline SVG (the family's preferred diagram format), keep it inline — no need to wrap it as a data URI.
+
+This rule overrides any temptation to "just leave the images alone next to the HTML." The skill's contract is *one file, double-click anywhere, works.* External image refs violate that contract.
+
+### Multi-page bundles
+
+The default is one page = one `.html`. But sometimes the deliverable is structurally multi-page (a small course, a multi-section playbook, several side-by-side option-pages a reviewer should click between). When that's what the user asked for, *still* ship one file: every page becomes a `<section class="route" data-route="<slug>">`, internal links are rewritten to `href="#<slug>"`, and a ~12-line router script toggles `display` on hashchange. All images stay inlined as data URIs. Result: one self-contained `.html` that behaves like a small site with no server, no MHTML, no zip — just open and click.
+
+Don't reach for MHTML for this. Chrome's MHTML support is single-document oriented; multi-document MHTML opens as a white screen in practice. Single-file HTML with a hash router and inlined assets is the robust path.
+
 ## Finding the right recipe (do this first)
 
 There are **20 source HTML files** at `/Users/lapukhou_icloud/.claude/skills/html-output/sources/` that define this visual family. Each has been catalogued as a per-source recipe at `references/recipes/NN-*.md`. **Before writing anything, look up the closest match.** Freestyling drifts off-family; mirroring a real source stays on-family.
