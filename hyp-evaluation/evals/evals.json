@@ -1,0 +1,29 @@
+{
+  "skill_name": "hyp-evaluation",
+  "evals": [
+    {
+      "id": 0,
+      "name": "web-paywall",
+      "prompt": "Score this idea for the iq web funnel: replace the \"Pay $0.99 now to start your 3-day trial\" hero with a single $0.99 button + a 3-line list of what unlocks (\"60-question full IQ test\", \"26-page personal report\", \"compare yourself to your age group\"). Currently maybe ~40% of paywall views convert to trial start. We get ~120k paywall views a month.",
+      "expected_output": "Markdown ROTI report with channel=web, metric pinned to a paywall→trial edge, the 4 ROTI numerator components, effort breakdown, $/wk score, and a recommendation.",
+      "files": [],
+      "assertions": []
+    },
+    {
+      "id": 1,
+      "name": "ios-onboarding-loader",
+      "prompt": "on the bt onboarding for the ios app, i want to add a 1-screen \"personalised loader\" between the quiz and the paywall — shows a fake \"analysing your brain profile…\" 4-second animation with the answers they gave. expecting it lifts paywall→trial-start. is this worth running before the paywall copy test?",
+      "expected_output": "Markdown ROTI report with channel=ios, an onboarding-loader-style metric, App Store review reflected in effort, $/wk score, and a comparative recommendation that takes the 'before paywall copy test' framing seriously.",
+      "files": [],
+      "assertions": []
+    },
+    {
+      "id": 2,
+      "name": "ranking-two-ideas",
+      "prompt": "Two ideas, which should we run first?\nA) On the iq funnel, add Apple Pay to checkout (currently Stripe card-only).\nB) On the iq funnel, swap the loader \"results being calculated\" copy from generic \"AI is processing\" to specific \"matching you to 1 of 12 cognitive profiles\".",
+      "expected_output": "Two ROTI mini-scores (one per idea), a winner declared with a $/wk-grounded reason, and the loser's rationale.",
+      "files": [],
+      "assertions": []
+    }
+  ]
+}
