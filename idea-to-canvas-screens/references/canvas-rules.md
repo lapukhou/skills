@@ -34,6 +34,15 @@ A static board's superpower over a clickable prototype: you can show **every mea
 
 Every frame carries a `.frame-label`: the view name and the state (`Bedtime Launcher · default`). A board of unlabelled phones is unreadable in a review. Use the view names from your screen plan; add a short id (`V1`, `V2`) if you have one.
 
+## Every frame gets a stable screen ID
+
+This is what makes the board *addressable* — so the user can point at one mockup and say "improve `arm-step1`" and you can jump straight to that frame. Two rules, kept in lockstep:
+
+- The frame's DOM id is `screen-<uid>` (e.g. `id="screen-arm-step1"`).
+- The label ends with a `.frame-uid` badge showing the same `<uid>` (the shell renders it as `#arm-step1`, right-aligned, click-to-copy).
+
+Make `<uid>` a **short, unique, human-readable slug** — usually `<view>-<state>` in kebab-case (`home-default`, `home-empty`, `arm-success`). Unique across the whole file, stable for the life of the board: once assigned, don't renumber it when you add or reorder frames, or the user's saved references break. `connect()` references these same `screen-<uid>` ids, so there is exactly one canonical id per frame — no parallel naming scheme. When the user later asks to edit a screen by id, grep the file for `screen-<uid>` and edit only that frame block.
+
 ## Layout: read like a flow
 
 Arrange frames left-to-right / top-to-bottom in the order a user moves through them (your plan's core flow), not in a dense uniform grid. Group screens of one flow on a row; start a new flow on a new row. Generous gutters (≈140px horizontal between frames, ≈220px between flow rows) so labels and connectors breathe. Add `.section-label` headers above each flow group when there's more than one flow — place them ~150px **above** the row's frames and keep the sub to one short line, or the wrapping sub collides with the frame labels beneath it (the shell caps `.section-label` width to make the wrap predictable).

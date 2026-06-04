@@ -75,6 +75,8 @@ See `references/canvas-rules.md` — the non-negotiable board rules: board-not-d
 
 Start from `assets/shell.html`, which bakes in the board, pan/zoom, the device mock, the label markup, and the `connect()` connector helper. For each view + state, copy a frame block and fill `.content`, applying the iOS-idiomatic components the HIG pass settled on. Lay frames out in flow order (left-to-right within a flow, new flow on a new row) with generous gutters, and draw `connect(fromId, toId, label)` arrows only for transitions in your core flow.
 
+Give every frame a **stable screen ID** (`canvas-rules.md` → "Every frame gets a stable screen ID"): the DOM id is `screen-<uid>` and the label shows the same `<uid>` as a click-to-copy badge, where `<uid>` is a short unique slug like `home-default`. This is what makes the board addressable — the user reads an id off a mockup and asks you to improve exactly that screen, and you grep `screen-<uid>` to edit just that frame.
+
 ### 6. Write the file and report
 
 Write `screens.html`. Then summarize for the user:
@@ -83,6 +85,7 @@ Write `screens.html`. Then summarize for the user:
 - **The HIG decisions you applied** (3–6 bullets, with what apple-hig-expert recommended and how it changed the design) — this is the proof the mandatory step ran
 - Which views were rendered, and which states of each; which you omitted and why
 - Any assumptions you made to fill gaps the idea left open
+- That each frame has a **screen ID** shown on its label (click to copy) — so they can ask you to refine one screen by id (e.g. "tighten up `arm-success`") and you'll edit just that frame
 - Anything trivial to add in a second pass
 
 Keep the summary under 15 bullets.

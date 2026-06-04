@@ -59,6 +59,16 @@
     font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px;
     padding: 2px 7px; border: 1px solid var(--connector); border-radius: 6px;
   }
+  .frame-uid {
+    margin-left: auto;
+    color: var(--label); font-weight: 500;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px;
+    padding: 2px 7px; border: 1px dashed var(--connector); border-radius: 6px;
+    cursor: copy;
+  }
+  .frame-uid::before { content: "#"; opacity: 0.5; }
+  .frame-uid:hover { color: var(--label-strong); border-color: var(--label); }
+  .frame-uid.copied { color: var(--accent); border-color: var(--accent); }
   .section-label { position: absolute; width: 420px; font-size: 22px; font-weight: 600; color: var(--label-strong); }
   .section-sub { font-size: 14px; font-weight: 400; color: var(--label); margin-top: 4px; }
 
@@ -137,8 +147,8 @@
     </div>
 
     <!-- ===== V1 Home · default ===== -->
-    <div class="frame" style="left: 0px; top: 0px;" id="frame-home-default">
-      <div class="frame-label"><span class="frame-id">V1</span><span class="frame-name">Home</span><span class="frame-state">default</span></div>
+    <div class="frame" style="left: 0px; top: 0px;" id="screen-home-default">
+      <div class="frame-label"><span class="frame-id">V1</span><span class="frame-name">Home</span><span class="frame-state">default</span><span class="frame-uid">home-default</span></div>
       <div class="device"><div class="screen">
         <div class="statusbar"><span>9:41</span><div class="island"></div><div class="indicators">
           <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -166,8 +176,8 @@
     </div>
 
     <!-- ===== V1 Home · sealed ===== -->
-    <div class="frame" style="left: 530px; top: 0px;" id="frame-home-sealed">
-      <div class="frame-label"><span class="frame-id">V1</span><span class="frame-name">Home</span><span class="frame-state">sealed</span></div>
+    <div class="frame" style="left: 530px; top: 0px;" id="screen-home-sealed">
+      <div class="frame-label"><span class="frame-id">V1</span><span class="frame-name">Home</span><span class="frame-state">sealed</span><span class="frame-uid">home-sealed</span></div>
       <div class="device"><div class="screen">
         <div class="statusbar"><span>9:41</span><div class="island"></div><div class="indicators">
           <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -199,8 +209,8 @@
     </div>
 
     <!-- ===== V1 Home · permission-missing ===== -->
-    <div class="frame" style="left: 1060px; top: 0px;" id="frame-home-permission">
-      <div class="frame-label"><span class="frame-id">V1</span><span class="frame-name">Home</span><span class="frame-state">permission-missing</span></div>
+    <div class="frame" style="left: 1060px; top: 0px;" id="screen-home-permission">
+      <div class="frame-label"><span class="frame-id">V1</span><span class="frame-name">Home</span><span class="frame-state">permission-missing</span><span class="frame-uid">home-permission</span></div>
       <div class="device"><div class="screen">
         <div class="statusbar"><span>9:41</span><div class="island"></div><div class="indicators">
           <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -231,8 +241,8 @@
     </div>
 
     <!-- ===== V2 Arm the Oath · step 1 ===== -->
-    <div class="frame" style="left: 530px; top: 1100px;" id="frame-arm-step1">
-      <div class="frame-label"><span class="frame-id">V2</span><span class="frame-name">Arm the Oath</span><span class="frame-state">step 1 · wake time</span></div>
+    <div class="frame" style="left: 530px; top: 1100px;" id="screen-arm-step1">
+      <div class="frame-label"><span class="frame-id">V2</span><span class="frame-name">Arm the Oath</span><span class="frame-state">step 1 · wake time</span><span class="frame-uid">arm-step1</span></div>
       <div class="device"><div class="screen">
         <div class="statusbar"><span>9:41</span><div class="island"></div><div class="indicators">
           <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -322,8 +332,19 @@
     if (label) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'); t.setAttribute('x', (ax + bx) / 2); t.setAttribute('y', (ay + by) / 2 - 10); t.setAttribute('text-anchor', 'middle'); t.textContent = label; svg.appendChild(t); }
   }
   // Home default → sealed (after arming), and Home → Arm flow.
-  connect('frame-home-default', 'frame-home-sealed', 'oath sealed');
-  connect('frame-home-default', 'frame-arm-step1', 'tap Arm');
+  connect('screen-home-default', 'screen-home-sealed', 'oath sealed');
+  connect('screen-home-default', 'screen-arm-step1', 'tap Arm');
+
+  // Screen-ID badge: click to copy the id (never starts a pan).
+  document.addEventListener('pointerdown', (e) => {
+    const badge = e.target.closest('.frame-uid');
+    if (!badge) return;
+    e.stopPropagation();
+    navigator.clipboard?.writeText(badge.textContent.trim()).catch(() => {});
+    badge.classList.add('copied');
+    setTimeout(() => badge.classList.remove('copied'), 900);
+  }, true);
+
   fitAll();
 </script>
 </body>

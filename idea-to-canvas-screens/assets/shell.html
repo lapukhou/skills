@@ -104,6 +104,21 @@
     font-size: 12px;
     padding: 2px 7px; border: 1px solid var(--connector); border-radius: 6px;
   }
+  /* Stable per-screen ID badge. Mirrors the frame's DOM id (screen-<uid>)
+     so a reviewer can read it off the board, click to copy it, and ask
+     to edit exactly that frame ("improve screen k3f9"). Click-to-copy
+     works in either tool; it never pans. */
+  .frame-uid {
+    margin-left: auto;
+    color: var(--label); font-weight: 500;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    padding: 2px 7px; border: 1px dashed var(--connector); border-radius: 6px;
+    cursor: copy;
+  }
+  .frame-uid::before { content: "#"; opacity: 0.5; }
+  .frame-uid:hover { color: var(--label-strong); border-color: var(--label); }
+  .frame-uid.copied { color: var(--accent); border-color: var(--accent); }
 
   /* Optional section header for grouping screens by flow.
      Place it ~150px ABOVE the row's frames (e.g. row at top:0 → label at
@@ -212,11 +227,12 @@
          markup for different STATES — that's the canvas superpower:
          show default / empty / error side by side.
 
-    <div class="frame" style="left: 0px; top: 0px;" id="frame-home-default">
+    <div class="frame" style="left: 0px; top: 0px;" id="screen-home-default">
       <div class="frame-label">
         <span class="frame-id">V1</span>
         <span class="frame-name">Home</span>
         <span class="frame-state">default</span>
+        <span class="frame-uid">home-default</span>
       </div>
       <div class="device"><div class="screen">
         <div class="statusbar">
@@ -374,7 +390,20 @@
   }
 
   // --- Wire connectors here, then fit ---
-  // connect('frame-home-default', 'frame-arm-step1', 'tap Arm');
+  // connect('screen-home-default', 'screen-arm-step1', 'tap Arm');
+
+  // ===== Screen-ID badge: click to copy the id =====
+  // Lets a reviewer grab a screen's id off the board and ask to edit
+  // exactly that frame. Stops the event so clicking never starts a pan.
+  document.addEventListener('pointerdown', (e) => {
+    const badge = e.target.closest('.frame-uid');
+    if (!badge) return;
+    e.stopPropagation();
+    const id = badge.textContent.trim();
+    navigator.clipboard?.writeText(id).catch(() => {});
+    badge.classList.add('copied');
+    setTimeout(() => badge.classList.remove('copied'), 900);
+  }, true);
 
   fitAll();
 </script>
