@@ -63,6 +63,17 @@ Same restraint as the prototype. Your plan's visual tone names what the accent i
 - No hand-drawn SVG illustrations. If art is needed, use a placeholder rectangle and ask.
 - CTAs and toggles are drawn in their resting/representative state (e.g. a toggle that's "on" if that's the state being shown). They don't animate.
 
+## Visual pitfalls to check in the render
+
+Valid markup routinely renders wrong. After you render the board (SKILL step 6), eyeball every screen for these — they're the defects that recur and that only a render reveals:
+
+- **Centered overlays must have a positioning context.** Text centered over a progress ring/donut (the big number inside it) needs its wrapper set `position: relative` and the value layer absolutely centered (`top/left/right/bottom` or `top:50%;transform`) over the SVG. Forget the `relative` on the wrapper and the value floats to the top of the screen and the arc clips it.
+- **Grouped lists are ONE card, not N floating cards.** iOS inset-grouped lists are a single rounded container with hairline separators between rows — not each row as its own bordered, gapped pill. Wrap the rows in one element with the border + radius + `overflow:hidden`; give rows a `border-bottom` (none on the last), no per-row radius, no inter-row gap.
+- **Modal sheets sit at the bottom and fit.** A `.sheet` is pinned to the bottom over a dimmed parent, with a grabber; its content (title, options, CTA) must fit above the home indicator — not overflow past the device edge.
+- **No emoji slipped in.** Re-read the "no emoji as decoration" rule against the actual render — a celebratory 🎉 or ✅ is easy to leave in a success state; replace with an inline SVG glyph or plain text.
+- **Status glyphs match the screen.** On a `.screen.light`, the signal/wifi/battery glyphs and time must be dark (the shell flips them via `.screen.light .statusbar`); on a dark screen they're light. A light screen with light glyphs is invisible.
+- **Content fits its frame.** `.content` is `overflow:hidden` (static mock, no scroll) — if a list or chart is taller than ~760px it gets silently cut. Trim rows or tighten spacing so each screen composes to fit.
+
 ## File shape
 
 - Single `.html` file. No CDN, no build step, no external images (inline SVG data URLs only).

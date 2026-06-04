@@ -77,9 +77,23 @@ Start from `assets/shell.html`, which bakes in the board, pan/zoom, the device m
 
 Give every frame a **stable screen ID** (`canvas-rules.md` → "Every frame gets a stable screen ID"): the DOM id is `screen-<uid>` and the label shows the same `<uid>` as a click-to-copy badge, where `<uid>` is a short unique slug like `home-default`. This is what makes the board addressable — the user reads an id off a mockup and asks you to improve exactly that screen, and you grep `screen-<uid>` to edit just that frame.
 
-### 6. Write the file and report
+### 6. MANDATORY — render the board and fix what you see
 
-Write `screens.html`. Then summarize for the user:
+Writing valid HTML is not the same as a good board. **Before reporting, render `screens.html` and look at the actual pixels** — markup that parses can still produce a clipped ring value, lists that look like floating cards, text overlapping an arc, a sheet that runs off-screen. You cannot catch these without looking.
+
+Render with headless Chrome (works even when browser MCP tools are disconnected):
+
+```
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
+  --window-size=1600,1000 --screenshot=/tmp/board.png "file:///ABS/PATH/screens.html"
+```
+
+The page auto-`fitAll()`s on load, so one shot frames the whole board. To inspect one screen, crop with `sips --cropToHeightWidth H W --cropOffset Y X /tmp/board.png --out /tmp/crop.png` and Read the PNG. **Then iterate**: fix each visual defect, re-render, look again — loop until the board is genuinely great, not merely valid. Delete scratch PNGs when done. Do not report the board as finished until you have eyeballed a render and the issues in `canvas-rules.md` → "Visual pitfalls to check in the render" are clean.
+
+### 7. Write the file and report
+
+`screens.html` is already written; summarize for the user:
 
 - The idea as you understood it (core job, primary user, tone) — so they can correct a misread
 - **The HIG decisions you applied** (3–6 bullets, with what apple-hig-expert recommended and how it changed the design) — this is the proof the mandatory step ran
@@ -95,7 +109,7 @@ Keep the summary under 15 bullets.
 Read these only when you need them — they aren't free to pull into context.
 
 - `references/idea-to-screens.md` — how to go from a free-form idea to a designable screen plan (deriving core job, tone, views, states, flows) and how to frame the apple-hig-expert review. Read in step 2. ~50 lines.
-- `references/canvas-rules.md` — the non-negotiable board rules (board structure, painted status bar, static screens, states-as-frames, labels, flow layout, connectors, restraint). Read before writing any HTML. ~60 lines.
+- `references/canvas-rules.md` — the non-negotiable board rules (board structure, painted status bar, static screens, states-as-frames, labels, flow layout, connectors, restraint) plus the visual pitfalls to check in the render. Read before writing any HTML. ~85 lines.
 - `references/example.html` — a real board built with this skill: a few screens of one idea rendered as static frames with multiple states and connectors. Consult for concrete patterns (frame placement, the device mock, drawing a connector). ~300 lines — only open when a specific question sends you there.
 - `assets/shell.html` — minimal boilerplate with the board, pan/zoom, device mock, label markup, and `connect()` helper baked in. Start here. ~230 lines.
 
