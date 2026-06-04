@@ -21,6 +21,14 @@
     --fg-subtle: #635A4F;
     --accent: #C9A36B;
 
+    /* LIQUID GLASS material — for the floating NAV/CONTROL layer ONLY
+       (tab bars, toolbars, sheets, control pills), never for content.
+       These are the dark-screen values; .screen.light overrides below.
+       Apple HIG: glass floats above content, with clear separation. */
+    --glass-tint:   rgba(28,24,20,0.55);
+    --glass-stroke: rgba(255,255,255,0.10);
+    --glass-shadow: 0 -1px 24px rgba(0,0,0,0.35);
+
     /* CANVAS BOARD chrome — neutral, independent of the app palette.
        This is the "Figma board" the screens sit on. Leave as-is. */
     --board: #15171c;
@@ -189,6 +197,28 @@
     overflow: hidden;                  /* static mock: design to fit; no scroll */
   }
 
+  /* ===== LIQUID GLASS material (DEFAULT for the nav/control layer).
+     Apply ONLY to the floating navigation layer — tab bars, toolbars,
+     sheets, control pills, the primary-action button. NEVER to content
+     (lists, cards, the scroll area, the background). Don't nest .glass
+     inside .glass — elements sitting on a glass bar use fills/vibrancy,
+     not a second material. The blur samples the content scrolling behind
+     it, so keep real content underneath. See references/canvas-rules.md
+     → "Liquid Glass is the default material". ===== */
+  .glass {
+    background: var(--glass-tint);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    border: 0.5px solid var(--glass-stroke);
+    box-shadow: var(--glass-shadow);
+  }
+  /* Light screens: brighten the glass tint + flip the stroke. */
+  .screen.light {
+    --glass-tint:   rgba(255,255,255,0.62);
+    --glass-stroke: rgba(255,255,255,0.7);
+    --glass-shadow: 0 -1px 24px rgba(20,32,43,0.10);
+  }
+
   /* ===== Floating toolbar (HUD, not part of the canvas) ===== */
   #hud {
     position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
@@ -241,7 +271,13 @@
           <div class="indicators">SIGNAL · WIFI · BATTERY glyphs</div>
         </div>
         <div class="content">
-          ... screen content, designed to fit 390x~760 ...
+          ... SOLID content, designed to fit 390x~760 (lists/cards stay opaque) ...
+
+          // Floating glass NAV layer — the ONLY place .glass goes.
+          // Position it over the content; the blur samples content behind it.
+          <nav class="glass" style="position:absolute; left:0; right:0; bottom:0; height:84px; padding-top:10px; display:flex; z-index:4;">
+            ... tab items: inline-SVG glyph + label; active tab in --accent ...
+          </nav>
         </div>
         <div class="home-indicator"></div>
       </div></div>

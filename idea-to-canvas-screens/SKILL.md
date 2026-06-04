@@ -55,6 +55,7 @@ This step is **not optional**. Before drawing anything, invoke the `apple-hig-ex
 - **Component choices**: for each key view, the iOS-idiomatic control (e.g. segmented control vs. menu, list vs. grid, the right CTA placement, search placement).
 - **Layout & metrics**: safe areas, tap-target sizing, large-title vs. inline nav titles, spacing conventions, where the Dynamic Island and home indicator sit.
 - **Presentation & states**: which surfaces should be modal, how empty/error/loading states should read, destructive-action treatment.
+- **Liquid Glass**: these screens default to Apple's Liquid Glass look. Confirm *where* glass belongs — the floating navigation/control layer (tab bars, toolbars, sheets, control pills) — and that content (lists, cards, the scroll area, background) stays solid. Glass-on-content and glass-on-glass are the canonical misuses; have apple-hig-expert verify the plan avoids them, citing [Adopting Liquid Glass](https://developer.apple.com/documentation/TechnologyOverviews/adopting-liquid-glass) and [HIG · Materials](https://developer.apple.com/design/human-interface-guidelines/materials).
 
 Take its guidance — **with live citations to Apple's HIG** — and **revise the plan** accordingly. Record the load-bearing HIG decisions so you can report them.
 
@@ -71,7 +72,7 @@ Show the (HIG-revised) view list and ask which views to include and how broad th
 
 ### 5. Build the canvas board (honouring canvas-rules + the HIG pass)
 
-See `references/canvas-rules.md` — the non-negotiable board rules: board-not-device structure, the **painted** status bar (9:41 + Dynamic Island + home indicator), static screens, states as first-class frames, required labels, flow-order layout, restrained accent. Read it before writing any HTML.
+See `references/canvas-rules.md` — the non-negotiable board rules: board-not-device structure, the **painted** status bar (9:41 + Dynamic Island + home indicator), static screens, states as first-class frames, required labels, flow-order layout, restrained accent, and **Liquid Glass on the nav/control layer only** (use the shell's `.glass` material for tab bars / toolbars / sheets; keep content solid). Read it before writing any HTML.
 
 Start from `assets/shell.html`, which bakes in the board, pan/zoom, the device mock, the label markup, and the `connect()` connector helper. For each view + state, copy a frame block and fill `.content`, applying the iOS-idiomatic components the HIG pass settled on. Lay frames out in flow order (left-to-right within a flow, new flow on a new row) with generous gutters, and draw `connect(fromId, toId, label)` arrows only for transitions in your core flow.
 
@@ -122,4 +123,5 @@ Read these only when you need them — they aren't free to pull into context.
 - **Collapsing states.** The board's whole value is showing default / empty / error / success side by side.
 - **Inventing scope the idea doesn't imply** — don't bolt on onboarding, settings, social, or monetization screens unless the idea calls for them. Ask first.
 - **Emoji / gradients / left-border accent stripes / accent on every surface** — AI-design tells; keep the restraint.
+- **Liquid Glass on content, or glass-on-glass.** Glass is for the floating nav/control layer only (tab bars, toolbars, sheets); content stays solid, and never nest `.glass` in `.glass`. "Glass everywhere" is the canonical Liquid Glass misuse — see `canvas-rules.md`.
 - **Reading `references/example.html` by default.** ~300 lines. Open only for a specific question the shell doesn't answer.

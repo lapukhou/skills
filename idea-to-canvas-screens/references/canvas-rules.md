@@ -55,10 +55,22 @@ Use the shell's `connect(fromId, toId, label)` to draw an arrow between frames a
 
 Same restraint as the prototype. Your plan's visual tone names what the accent is reserved for — obey it. Per screen: roughly one primary number/identifier, one primary CTA, one commitment-relevant indicator in the accent; everything else neutral. A board where every screen splashes the accent looks generic; reserved accent looks designed. The accent styles screen content only — never the board chrome, labels, or connectors.
 
+## Liquid Glass is the default material — on the nav layer only
+
+These screens default to Apple's **Liquid Glass** look, but grounded the way Apple's docs prescribe — glass on the *floating navigation/control layer*, never on content. The rules below are taken from Apple's official documentation; obey them exactly, because "glass everywhere" is the canonical misuse.
+
+- **Reserve glass for the navigation layer that floats above content** — tab bars, toolbars/nav bars, sheets, search/control pills, the FAB-style primary action. These get the `.glass` material from the shell (translucent tint + `backdrop-filter` blur + hairline stroke + a soft separating shadow). ([HIG · Materials](https://developer.apple.com/design/human-interface-guidelines/materials))
+- **Never put glass on content.** Lists, cards, table rows, the main scroll area, charts, the screen background stay **solid/flat** in the content layer. A glass tableview "competes with other elements and muddies the hierarchy" — keep content opaque. ([Adopting Liquid Glass](https://developer.apple.com/documentation/TechnologyOverviews/adopting-liquid-glass))
+- **No glass on glass.** Don't stack two glass layers; the system collapses nested glass to a vibrant fill. Elements sitting *on* a glass bar (a label, a selected segment) use fills / transparency / vibrancy, not a second `.glass`. ([Adopting Liquid Glass](https://developer.apple.com/documentation/TechnologyOverviews/adopting-liquid-glass))
+- **Limit it to the few most important controls** — the top-level interactive layer the user touches. If most of the screen is glassy, you've overused it. ([Meet Liquid Glass · WWDC25](https://developer.apple.com/videos/play/wwdc2025/219/))
+- **Legibility first.** The glass layer needs clear separation from the content scrolling behind it; rely on the blur + hairline stroke + soft shadow the `.glass` class provides, and keep on-glass text/glyphs high-contrast.
+
+Because the floating glass bar blurs whatever scrolls behind it, compose each screen so there's real content *under* the bar in the render — that's what makes the material read as glass rather than a flat panel.
+
 ## Style restraint (screen content)
 
-- Solid colors only — no gradient backgrounds.
-- No drop shadows on interior components. The device mock's outer shadow is the only shadow.
+- Content layer is solid/flat — no gradient backgrounds, no translucency. Translucency belongs only to the Liquid Glass nav layer (see above).
+- No drop shadows on interior content components. The only shadows allowed are the device mock's outer shadow and the **soft separating shadow under the floating glass nav layer**.
 - No emoji as decoration — SF-symbol-style inline SVG glyphs (16–24px, 1.5–2px stroke).
 - No hand-drawn SVG illustrations. If art is needed, use a placeholder rectangle and ask.
 - CTAs and toggles are drawn in their resting/representative state (e.g. a toggle that's "on" if that's the state being shown). They don't animate.
