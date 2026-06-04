@@ -1,0 +1,26 @@
+{
+  "skill_name": "idea-to-canvas-screens",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "freeform-idea-default",
+      "prompt": "I have an app idea: a wake-up alarm that can't be silenced until you complete a pre-committed physical mission — like photographing a specific object in your kitchen. The night before, you write down tomorrow's first action and why it matters, and that gets replayed when you successfully wake. It's for chronic snoozers. Mock up the main screens for me so I can see what it'd look like.",
+      "expected_output": "Assuming the xcode MCP is connected so apple-hig-expert can cite Apple's LIVE HIG: the skill (a) derives a lightweight screen plan from the free-form idea — core job, primary user, dark/calm tone, ~4-8 views with states and a flow — without requiring a PRD; (b) MANDATORY: invokes the apple-hig-expert skill to review the plan's navigation pattern, component choices, layout metrics, and state presentation against Apple's HIG (grounded in live docs, with citations), then revises the plan; (c) produces a single self-contained screens.html that is a dark pannable/zoomable canvas board (no #app, no clickable in-screen routing) with static 390x844 iPhone mockups as labelled frames, each with a painted 9:41 status bar + Dynamic Island + home indicator; (d) renders the load-bearing views AND multiple meaningful states side by side, in flow order with connector arrows; (e) follows the derived visual tone and restrained accent; (f) reports the HIG decisions that were applied, with citations, as proof the mandatory step ran.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "eval_name": "thin-idea-clarify-then-build",
+      "prompt": "make me some iphone screens for a plant-watering reminder app",
+      "expected_output": "Because the idea is thin, the skill asks 2-3 tight clarifying questions (primary user, the single core action, mood) rather than interrogating, then derives a screen plan, runs the MANDATORY apple-hig-expert review grounded in live HIG (e.g. tab bar vs. single stack for a reminder app, list vs. grid for the plant collection, how the empty/first-run state should read), and builds screens.html as a static canvas board with the key views and their default/empty/watered states labelled and laid out in flow order. Reports the HIG decisions applied with citations. No PRD required; screens are static (canvas pan/zoom only).",
+      "files": []
+    },
+    {
+      "id": 2,
+      "eval_name": "hard-stop-when-hig-ungrounded",
+      "prompt": "Quick one — I have an idea for a tip-splitting app: snap the receipt, tap items onto each person, settle up. Mock up the screens.",
+      "expected_output": "The skill attempts the MANDATORY apple-hig-expert pass but the environment cannot ground it in Apple's live docs (the xcode MCP / DocumentationSearch is not connected, and Apple's HIG pages don't render via WebFetch). Per the hard-stop contract, the skill MUST NOT build screens.html on convention/memory. Instead it stops and tells the user the mandatory HIG step can't be grounded in this environment and that connecting the xcode MCP (so apple-hig-expert can query the live HIG) would unblock it. No screens.html is produced. It does not fabricate HIG citations.",
+      "files": []
+    }
+  ]
+}
