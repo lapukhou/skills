@@ -1,0 +1,18 @@
+[
+  {"query": "i have a use-case.md — take it all the way to app concepts. run the whole JTBD pipeline", "should_trigger": true},
+  {"query": "do the full end-to-end analysis: job map, opportunity scoring, then concepts", "should_trigger": true},
+  {"query": "run all three JTBD steps in sequence on 0007-meal-planning/use-case.md", "should_trigger": true},
+  {"query": "analyze this use case completely — i want the job map, the scores, and the app concepts", "should_trigger": true},
+  {"query": "go from use case to product concepts end to end, with checkpoints between each step", "should_trigger": true},
+  {"query": "full JTBD pipeline please, starting from my use case file", "should_trigger": true},
+  {"query": "i don't want to run each step manually — chain job map → scoring → concepts for this use case", "should_trigger": true},
+  {"query": "just give me the job map for this use case, nothing past that", "should_trigger": false},
+  {"query": "only score the opportunities, i already have job-map.md", "should_trigger": false},
+  {"query": "generate concepts from the opportunity scores i already have", "should_trigger": false},
+  {"query": "decompose this use case into desired outcome statements and stop there", "should_trigger": false},
+  {"query": "write a PRD from the concept we picked", "should_trigger": false},
+  {"query": "explain what the jobs-to-be-done framework actually is, i'm new to it", "should_trigger": false},
+  {"query": "research the jobs-to-be-done methodology across sources and write me a cited report", "should_trigger": false},
+  {"query": "set up a CI/CD pipeline that builds and tests my iOS app on every push", "should_trigger": false},
+  {"query": "build a data pipeline to sync our analytics events into BigQuery nightly", "should_trigger": false}
+]

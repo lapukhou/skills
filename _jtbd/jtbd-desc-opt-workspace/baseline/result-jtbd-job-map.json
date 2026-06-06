@@ -1,0 +1,139 @@
+{
+  "skill_name": "jtbd-job-map",
+  "description": "Decomposes a use case into a JTBD Job Map with desired outcome statements using the Outcome-Driven Innovation framework. This skill should be used whenever the user wants to decompose a problem, break down a use case into jobs and outcomes, create a job map, generate desired outcome statements, apply ODI or JTBD methodology, move from a use case toward a solution, find underserved needs, or map user jobs before generating product ideas. Also trigger when the user mentions 'job map', 'desired outcomes', 'outcome-driven', 'JTBD', 'jobs to be done', 'universal job map', or asks to analyze a use case for product opportunities.",
+  "results": [
+    {
+      "query": "i want to map the functional job here before we ideate. take my use case about freelancers chasing late invoices and produce the job map with outcome statements",
+      "should_trigger": true,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": false
+    },
+    {
+      "query": "what are all the steps a user goes through when they're trying to 'keep a small Etsy shop's inventory accurate', and what outcomes would they want at each step? ODI style",
+      "should_trigger": true,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": false
+    },
+    {
+      "query": "i've got a use-case.md for 'parents coordinating after-school logistics' \u2014 can you break it into the underlying jobs and write out the desired outcome statements?",
+      "should_trigger": true,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": false
+    },
+    {
+      "query": "decompose this use case into a JTBD job map. the file is at projects/0007-meal-planning/use-case.md",
+      "should_trigger": true,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": false
+    },
+    {
+      "query": "turn the customer problem in 0012-dog-walking/use-case.md into a job map. i need the desired outcomes broken down by job step",
+      "should_trigger": true,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": false
+    },
+    {
+      "query": "run the outcome-driven innovation decomposition on this \u2014 universal job map, all the desired outcomes, plus the emotional and social jobs",
+      "should_trigger": true,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": false
+    },
+    {
+      "query": "before scoring anything, just give me the job map and outcome statements for this commuting use case",
+      "should_trigger": true,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": false
+    },
+    {
+      "query": "i have a use case map (problem, persona, alternatives). lay out the job steps and what people are trying to achieve at each one so we can find unmet needs",
+      "should_trigger": true,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": false
+    },
+    {
+      "query": "rank the desired outcomes in 0007/job-map.md by opportunity, importance vs satisfaction",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": true
+    },
+    {
+      "query": "i already have job-map.md \u2014 score these outcomes and tell me which ones are underserved",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": true
+    },
+    {
+      "query": "we've got opportunity-scores.md, generate a few app concepts from the top underserved outcomes",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": true
+    },
+    {
+      "query": "take this use case all the way to app concepts, run the whole JTBD pipeline end to end",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": true
+    },
+    {
+      "query": "help me define the customer use case \u2014 problem, persona, the alternative they use today \u2014 for a plant-care app idea",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": true
+    },
+    {
+      "query": "write the actual MVP PRD for the meal-planning app concept we landed on",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": true
+    },
+    {
+      "query": "do the full analysis: job map, scoring, then concepts for this use case",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": true
+    },
+    {
+      "query": "score these inbound sales leads by likelihood to convert this quarter",
+      "should_trigger": false,
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": true
+    }
+  ],
+  "summary": {
+    "total": 16,
+    "passed": 8,
+    "failed": 8
+  }
+}

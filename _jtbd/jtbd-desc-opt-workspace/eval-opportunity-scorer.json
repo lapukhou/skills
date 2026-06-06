@@ -1,0 +1,18 @@
+[
+  {"query": "i have job-map.md with a bunch of desired outcomes. score them — importance vs satisfaction — and show me which are underserved", "should_trigger": true},
+  {"query": "run the ODI opportunity algorithm on 0007-meal-planning/job-map.md and give me the opportunity landscape", "should_trigger": true},
+  {"query": "which of these outcomes are overserved vs underserved? prioritize them so i know what to tackle first", "should_trigger": true},
+  {"query": "rank the desired outcome statements in my job map by opportunity score and recommend a growth strategy", "should_trigger": true},
+  {"query": "i need the opportunity scores before we ideate — take the job map and tell me where the unmet needs are", "should_trigger": true},
+  {"query": "calculate opportunity scores for these outcomes and cluster the top underserved ones together", "should_trigger": true},
+  {"query": "given job-map.md, where's the white space? do the importance-satisfaction scoring", "should_trigger": true},
+  {"query": "prioritize which jobs are unmet for this use case — i've already written the job map", "should_trigger": true},
+  {"query": "decompose this use case into a job map with desired outcome statements", "should_trigger": false},
+  {"query": "i have use-case.md, break it into job steps and desired outcomes, nothing else yet", "should_trigger": false},
+  {"query": "generate 2-3 mobile app concepts from opportunity-scores.md", "should_trigger": false},
+  {"query": "run the full JTBD pipeline from this use case all the way to app concepts", "should_trigger": false},
+  {"query": "turn the top underserved outcomes into product concept briefs with core loops", "should_trigger": false},
+  {"query": "analyze this app on the App Store — its ratings, recent reviews, and download estimates", "should_trigger": false},
+  {"query": "prioritize my product backlog tickets by RICE so we know what to build next sprint", "should_trigger": false},
+  {"query": "help me weigh which features matter most for my landing page hero section", "should_trigger": false}
+]
