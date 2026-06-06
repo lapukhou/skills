@@ -1,5 +1,5 @@
 ---
-name: customer-use-case-expert
+name: use-case
 description: "Guides users through defining customer use cases using the Use Case Map framework (Problem, Persona, Alternative, Why, Frequency). This skill should be used whenever the user is brainstorming app ideas, defining a product concept, exploring who their customers are, thinking about product-market fit, analyzing retention strategy, mapping use cases, or doing any kind of product ideation. Also trigger when the user mentions customer problems, target personas, competitive alternatives, user motivations, usage frequency, or wants to validate whether an app idea solves a real problem. Even if the user just says 'I have an app idea' or 'help me think through this product concept,' use this skill to structure their thinking."
 ---
 

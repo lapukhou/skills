@@ -1,6 +1,6 @@
 ---
-name: jtbd-pipeline
-description: "Runs the COMPLETE three-stage JTBD flow end-to-end in one go — Job Map → Opportunity Scoring → App Concept Generation — starting from a use-case.md and producing the job map, opportunity scores, and app concepts, with a checkpoint between each stage. Use ONLY when the user wants the whole sequence or all three stages, not a single step — e.g. 'take this use case all the way to app concepts', 'run the full JTBD pipeline', 'do the complete end-to-end analysis: job map, scoring, then concepts', 'chain all three steps'. Triggers on 'full / whole JTBD pipeline', 'end-to-end', 'use case to concepts', 'all three steps'. Do NOT use this when the user wants just ONE stage — use the jtbd-job-map skill (only the job map), opportunity-scorer (only scoring an existing job map), or app-concept-generator (only concepts from existing scores) instead. This is the JTBD product-analysis flow — NOT a CI/CD build pipeline, a data pipeline, or a generic explainer of the JTBD framework."
+name: jtbd
+description: "Runs the COMPLETE three-stage JTBD flow end-to-end in one go — Job Map → Opportunity Scoring → App Concept Generation — starting from a use-case.md and producing the job map, opportunity scores, and app concepts, with a checkpoint between each stage. Use ONLY when the user wants the whole sequence or all three stages, not a single step — e.g. 'take this use case all the way to app concepts', 'run the full JTBD pipeline', 'do the complete end-to-end analysis: job map, scoring, then concepts', 'chain all three steps'. Triggers on 'full / whole JTBD pipeline', 'end-to-end', 'use case to concepts', 'all three steps'. Do NOT use this when the user wants just ONE stage — use the jtbd-job-map skill (only the job map), jtbd-opportunity-scoring (only scoring an existing job map), or jtbd-app-concepts (only concepts from existing scores) instead. This is the JTBD product-analysis flow — NOT a CI/CD build pipeline, a data pipeline, or a generic explainer of the JTBD framework."
 ---
 
 # JTBD Pipeline
@@ -63,7 +63,7 @@ Wait for confirmation. If the user wants changes, make them before proceeding.
 
 Read the full SKILL.md at:
 ```
-~/.claude/skills/opportunity-scorer/SKILL.md
+~/.claude/skills/jtbd-opportunity-scoring/SKILL.md
 ```
 
 Also read its reference file at `references/scoring-methodology.md` in the same directory.
@@ -85,7 +85,7 @@ Wait for confirmation. If the user wants changes, make them before proceeding.
 
 Read the full SKILL.md at:
 ```
-~/.claude/skills/app-concept-generator/SKILL.md
+~/.claude/skills/jtbd-app-concepts/SKILL.md
 ```
 
 Also read its reference file at `references/concept-design-patterns.md` in the same directory.
