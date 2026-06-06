@@ -114,7 +114,12 @@ when the brand asks for more character (F1).
 ### 5. Gather style input & emit tokens  (B1–B6, C4, D2, E2–E3)
 
 Understand the brand/brief (a sentence, a screenshot, a brand doc — whatever the
-user gives). Carry the step-4 stance into concrete values. Then emit the YAML
+user gives). If the user has a `UX.md` from the `concept-to-ux-spec` skill, its
+**Surface** plane (Visual Tone, iOS Platform Conventions, Motion & Feedback) and
+the concept's Emotional Design Direction are a strong brief — they state intent
+*qualitatively* ("dark by default", "monochrome except an amber accent"); your job
+is to turn that intent into the normative token values it deliberately omits.
+Carry the step-4 stance into concrete values. Then emit the YAML
 front matter following the iOS mapping:
 
 - **colors** — semantic roles (label/background tiers, separator, accent…), each

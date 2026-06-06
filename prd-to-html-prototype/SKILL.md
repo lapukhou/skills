@@ -1,6 +1,6 @@
 ---
 name: prd-to-html-prototype
-description: Turns an iOS MVP PRD (Garrett's UX-planes format, typically produced by the ios-mvp-prd-writing skill) into a single self-contained, clickable HTML prototype saved as prototype.html next to the PRD. Use this whenever the user asks to "prototype this PRD", "turn prd.md into an HTML prototype", "build a clickable prototype of this spec", "make a mobile mockup from the spec", "prototype the views", "I want to tap through this PRD before we build it", or similar — even when they don't explicitly say "HTML". The output is iPhone-sized (full-bleed on phone, 390×844 device-framed on desktop), pin-to-home-screen ready, follows the PRD's visual tone and copy voice verbatim, and lets a designer/PM click through a concept before Swift implementation begins. The natural next step in the concept → PRD → prototype → build pipeline that starts with jtbd and ios-mvp-prd-writing.
+description: Turns an iOS MVP UX spec / PRD (Garrett's UX-planes format, typically the UX.md produced by the concept-to-ux-spec skill) into a single self-contained, clickable HTML prototype saved as prototype.html next to the spec. Use this whenever the user asks to "prototype this PRD", "turn UX.md (or prd.md) into an HTML prototype", "build a clickable prototype of this spec", "make a mobile mockup from the spec", "prototype the views", "I want to tap through this spec before we build it", or similar — even when they don't explicitly say "HTML". The output is iPhone-sized (full-bleed on phone, 390×844 device-framed on desktop), pin-to-home-screen ready, follows the spec's visual tone and copy voice verbatim, and lets a designer/PM click through a concept before Swift implementation begins. The natural next step in the concept → UX spec → prototype → build pipeline that starts with discovery and concept-to-ux-spec.
 ---
 
 # PRD → HTML Prototype
@@ -9,7 +9,7 @@ Generate a single self-contained, clickable HTML prototype from an iOS MVP PRD s
 
 ## When this skill fits
 
-The user has a PRD file (usually `prd.md`, typically produced by the `ios-mvp-prd-writing` skill) and wants to see it come alive. They're not asking for a Figma mockup or a design exploration — they want a real, clickable HTML file that approximates the iPhone experience, honours the PRD's visual tone, and can even be pinned to the home screen on a real device.
+The user has a UX spec / PRD file (usually `UX.md`, typically produced by the `concept-to-ux-spec` skill) and wants to see it come alive. They're not asking for a Figma mockup or a design exploration — they want a real, clickable HTML file that approximates the iPhone experience, honours the PRD's visual tone, and can even be pinned to the home screen on a real device.
 
 Strong signal: the input PRD follows Garrett's UX-planes structure — Overview, Scope (Feature List + Content Model), Structure (IA + Core Flows + Interaction Rules + State Logic), Skeleton (View Inventory + Per-View Spec + Navigation Design), Surface (Visual Tone + iOS Platform Conventions + Copy Voice + Motion & Feedback). That structure is what the skill extracts from.
 

@@ -148,7 +148,7 @@ After working through the framework, produce a **Use Case Map Summary** as an MD
 
 ### Folder naming
 
-Place each use case in its own folder named `<id>-<slug>`, where `<id>` is the zero-padded four-digit identifier and `<slug>` is a short kebab-case label derived from the use case title. Examples: `0001-ai-budget`, `0002-music-streaming`, `0003-team-collaboration`. The MD file inside the folder should be named `use-case.md` (or match the slug, e.g. `0001-ai-budget.md`). This keeps use cases sorted and instantly recognizable in a file tree.
+Place each use case in its own folder named `<id>-<slug>`, where `<id>` is the zero-padded four-digit identifier and `<slug>` is a short kebab-case label derived from the use case title. Examples: `0001-ai-budget`, `0002-music-streaming`, `0003-team-collaboration`. Name the MD file inside the folder **`use-case.md`** — this is the canonical name the downstream discovery pipeline (`pp-discovery` / `use-case-to-jtbd`) expects to find. Only for a standalone use case that will never feed the pipeline may you instead match the slug (e.g. `0001-ai-budget.md`). This keeps use cases sorted and instantly recognizable in a file tree.
 
 ### Frontmatter properties
 

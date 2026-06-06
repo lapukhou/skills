@@ -1,18 +1,18 @@
-# PRD Template — iOS MVP (Garrett Planes)
+# UX Spec Template — iOS MVP (Garrett Planes)
 
-This file defines the exact structure of the output `prd.md`, sub-section formats with examples, and a mapping from the input concept.md to PRD destinations.
+This file defines the exact structure of the output `UX.md`, sub-section formats with examples, and a mapping from the input concept.md to UX spec destinations.
 
 ## Top-level skeleton
 
 ```
 ---
-title: "[Concept Name] — iOS MVP PRD"
-source_concept: "./concept.md"
+title: "[Concept Name] — iOS MVP UX Spec"
+source_concept: "./CONCEPT.md"
 platform: iOS
-tags: [prd, ios, mvp]
+tags: [ux-spec, ios, mvp]
 ---
 
-# [Concept Name] — iOS MVP PRD
+# [Concept Name] — iOS MVP UX Spec
 
 ## Overview
 ## Scope
@@ -249,7 +249,7 @@ Four sub-sections. Keep qualitative. No pixel values, no hex codes, no specific 
 
 ### Visual Tone
 
-3–6 bullets pulled from concept.md Emotional Design Direction. Concrete adjectives only. If concept says "ghost-like, dark, subtle", the PRD says the same.
+3–6 bullets pulled from concept.md Emotional Design Direction. Concrete adjectives only. If concept says "ghost-like, dark, subtle", the spec says the same.
 
 Example:
 - Ghost-like, peripheral. The product is the thing that *happens to* other apps, not a foreground surface.
@@ -303,7 +303,7 @@ Flat bulleted list. Each bullet is concrete and functional. Rationale only if no
 
 ## Open Questions
 
-Include only if there are unresolved decisions the PRD cannot make without the user. Each bullet: one line, the question, optionally who should decide.
+Include only if there are unresolved decisions the spec cannot make without the user. Each bullet: one line, the question, optionally who should decide.
 
 - Bedtime default: use system Sleep schedule, or require explicit in-app setting? (design)
 - Does the Drift Meter appear during the day if a user manually enables "focus now"? (product)
@@ -312,9 +312,9 @@ Omit this section entirely if every decision is made.
 
 ---
 
-# Translation map: concept.md → PRD
+# Translation map: concept.md → UX spec
 
-| concept.md section | PRD destination | Notes |
+| concept.md section | UX spec destination | Notes |
 |--------------------|-----------------|-------|
 | Frontmatter (`concept_name`, `core_job`) | Overview | Title; `core_job` → Core job line |
 | Pitch | Overview → Concept line | Compress to ≤ 25 words |

@@ -1,6 +1,6 @@
 ---
-name: jtbd-app-concepts
-description: "Generates 2-3 mobile app product concept briefs from an EXISTING set of prioritized ODI opportunity scores — each brief traces back to the underserved outcomes and includes a core loop and screen-level descriptions. This is the THIRD stage of the JTBD flow: input is opportunity-scores.md, output is concept briefs. Use when the user has scored opportunities or underserved outcomes and wants to turn them into concrete app concepts grounded in that JTBD data — e.g. 'generate concepts from opportunity-scores.md', 'turn these underserved outcomes into product concepts', 'concept briefs with outcome traceability', 'ideate app solutions from the opportunity landscape'. Triggers on 'app concept', 'concept brief', 'product concept from outcomes', 'ideate from the opportunity scores'. Do NOT use this when there are no opportunity scores yet: decomposing a use case is the jtbd-job-map skill, scoring outcomes is jtbd-opportunity-scoring, and running all three stages end-to-end is jtbd. For a raw, un-analyzed app idea (persona / alternative / problem) use use-case; for writing a PRD use ios-mvp-prd-writing; for screen mockups or clickable prototypes use idea-to-canvas-screens or prd-to-html-prototype."
+name: jtbd-to-concepts
+description: "Generates 2-3 mobile app product concept briefs from an EXISTING set of prioritized ODI opportunity scores — each brief traces back to the underserved outcomes and includes a core loop and screen-level descriptions. This is the concept-generation stage of the JTBD flow (after use-case-to-jtbd): input is opportunity-scores.md, output is concept briefs. Use when the user has scored opportunities or underserved outcomes and wants to turn them into concrete app concepts grounded in that JTBD data — e.g. 'generate concepts from opportunity-scores.md', 'turn these underserved outcomes into product concepts', 'concept briefs with outcome traceability', 'ideate app solutions from the opportunity landscape'. Triggers on 'app concept', 'concept brief', 'product concept from outcomes', 'ideate from the opportunity scores'. Do NOT use this when there are no opportunity scores yet: decomposing and scoring a use case (job map + opportunity scores) is the use-case-to-jtbd skill, and running the full discovery pipeline end-to-end is pp-discovery. For a raw, un-analyzed app idea (persona / alternative / problem) use use-case; for writing a UX spec use concept-to-ux-spec."
 ---
 
 # Mobile App Concept Generator
@@ -211,11 +211,11 @@ Produce multiple files organized into a folder structure within the root folder 
 ├── opportunity-scores.md                (input — already exists)
 ├── app-concepts-overview.md             (output — overview, comparison, recommendation)
 ├── <id>-01-<slug>/
-│   └── concept.md                       (output — full concept brief)
+│   └── CONCEPT.md                       (output — full concept brief)
 ├── <id>-02-<slug>/
-│   └── concept.md                       (output — full concept brief)
+│   └── CONCEPT.md                       (output — full concept brief)
 └── <id>-03-<slug>/                      (optional — only if 3 concepts)
-    └── concept.md                       (output — full concept brief)
+    └── CONCEPT.md                       (output — full concept brief)
 ```
 
 - `<id>` = the use case ID from the root folder (e.g., `0024`)
@@ -240,11 +240,11 @@ core_job: "<core functional job>"
 title: "App Concepts — <use case title>"
 tags: [app-concepts, product-design]
 concepts:
-  - path: "<id>-01-<slug>/concept.md"
+  - path: "<id>-01-<slug>/CONCEPT.md"
     name: "<Concept 1 Name>"
-  - path: "<id>-02-<slug>/concept.md"
+  - path: "<id>-02-<slug>/CONCEPT.md"
     name: "<Concept 2 Name>"
-  - path: "<id>-03-<slug>/concept.md"         # optional
+  - path: "<id>-03-<slug>/CONCEPT.md"         # optional
     name: "<Concept 3 Name>"                   # optional
 ---
 ```
@@ -308,9 +308,9 @@ concepts:
 
 | # | Concept | Strategy | Clusters Covered | Concept Brief |
 |---|---------|----------|------------------|---------------|
-| 1 | [Name] | [differentiated / dominant / disruptive] | [n of N] | [<id>-01-<slug>/concept.md](<id>-01-<slug>/concept.md) |
-| 2 | [Name] | [strategy] | [n of N] | [<id>-02-<slug>/concept.md](<id>-02-<slug>/concept.md) |
-| 3 | [Name] | [strategy] | [n of N] | [<id>-03-<slug>/concept.md](<id>-03-<slug>/concept.md) |
+| 1 | [Name] | [differentiated / dominant / disruptive] | [n of N] | [<id>-01-<slug>/CONCEPT.md](<id>-01-<slug>/CONCEPT.md) |
+| 2 | [Name] | [strategy] | [n of N] | [<id>-02-<slug>/CONCEPT.md](<id>-02-<slug>/CONCEPT.md) |
+| 3 | [Name] | [strategy] | [n of N] | [<id>-03-<slug>/CONCEPT.md](<id>-03-<slug>/CONCEPT.md) |
 
 ---
 
@@ -382,7 +382,7 @@ concepts:
 
 ---
 
-### File 2-4: `concept-<N>-<slug>/concept.md`
+### File 2-4: `<id>-NN-<slug>/CONCEPT.md`
 
 Each concept gets its own folder and file containing the full concept brief.
 
@@ -536,7 +536,7 @@ Before finalizing, verify:
 - [ ] Evergreen Mechanics presence is assessed for each concept
 - [ ] Overview includes Motivation Comparison table across all concepts
 - [ ] At least 2 concepts, maximum 3
-- [ ] Each concept is in its own folder (`concept-<N>-<slug>/concept.md`)
+- [ ] Each concept is in its own folder (`<id>-NN-<slug>/CONCEPT.md`)
 - [ ] Overview file links to all concept files and vice versa
 - [ ] Concept frontmatter includes `parent` path back to overview
 
