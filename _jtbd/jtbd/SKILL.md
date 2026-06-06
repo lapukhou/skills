@@ -1,6 +1,6 @@
 ---
 name: jtbd
-description: "Runs the COMPLETE three-stage JTBD flow end-to-end in one go — Job Map → Opportunity Scoring → App Concept Generation — starting from a use-case.md and producing the job map, opportunity scores, and app concepts, with a checkpoint between each stage. Use ONLY when the user wants the whole sequence or all three stages, not a single step — e.g. 'take this use case all the way to app concepts', 'run the full JTBD pipeline', 'do the complete end-to-end analysis: job map, scoring, then concepts', 'chain all three steps'. Triggers on 'full / whole JTBD pipeline', 'end-to-end', 'use case to concepts', 'all three steps'. Do NOT use this when the user wants just ONE stage — use the jtbd-job-map skill (only the job map), jtbd-opportunity-scoring (only scoring an existing job map), or jtbd-app-concepts (only concepts from existing scores) instead. This is the JTBD product-analysis flow — NOT a CI/CD build pipeline, a data pipeline, or a generic explainer of the JTBD framework."
+description: "Runs the COMPLETE three-stage JTBD flow end-to-end in one go — Job Map → Opportunity Scoring → App Concept Generation — starting from a use-case.md and producing the job map, opportunity scores, and app concepts, running automatically from stage to stage without stopping for confirmation. Use ONLY when the user wants the whole sequence or all three stages, not a single step — e.g. 'take this use case all the way to app concepts', 'run the full JTBD pipeline', 'do the complete end-to-end analysis: job map, scoring, then concepts', 'chain all three steps'. Triggers on 'full / whole JTBD pipeline', 'end-to-end', 'use case to concepts', 'all three steps'. Do NOT use this when the user wants just ONE stage — use the jtbd-job-map skill (only the job map), jtbd-opportunity-scoring (only scoring an existing job map), or jtbd-app-concepts (only concepts from existing scores) instead. This is the JTBD product-analysis flow — NOT a CI/CD build pipeline, a data pipeline, or a generic explainer of the JTBD framework."
 ---
 
 # JTBD Pipeline
@@ -35,7 +35,7 @@ NNNN-slug/
 
 ## Execution
 
-Run three steps sequentially. Between each step, present a checkpoint summary and wait for the user to confirm before continuing. The user can stop, adjust, or rerun any step.
+Run all three steps sequentially in one pass, advancing automatically from each step to the next without waiting for user confirmation. After each step, print a short progress summary, then continue immediately. Stop only on a hard error (e.g., a required input file is missing).
 
 ### Step 1: Job Map
 
@@ -51,13 +51,10 @@ Also read its reference file at `references/odi-framework-reference.md` in the s
 
 Follow the skill's workflow exactly.
 
-**Checkpoint 1** — After writing `job-map.md`, present to the user:
+**Progress 1** — After writing `job-map.md`, print a short summary, then continue automatically to Step 2:
 - The core functional job statement
 - Total desired outcomes generated (with breakdown by step)
 - Count of related jobs, emotional jobs, social jobs
-- Ask: "Job map complete. Review and continue to opportunity scoring?"
-
-Wait for confirmation. If the user wants changes, make them before proceeding.
 
 ### Step 2: Opportunity Scoring
 
@@ -73,13 +70,10 @@ Also read its reference file at `references/scoring-methodology.md` in the same 
 
 Follow the skill's workflow exactly.
 
-**Checkpoint 2** — After writing `opportunity-scores.md`, present to the user:
+**Progress 2** — After writing `opportunity-scores.md`, print a short summary, then continue automatically to Step 3:
 - Distribution summary (how many outcomes in each zone)
 - Top 3 underserved clusters (name + combined score)
 - Recommended growth strategy
-- Ask: "Opportunity scoring complete. Review and continue to app concept generation?"
-
-Wait for confirmation. If the user wants changes, make them before proceeding.
 
 ### Step 3: App Concept Generation
 
@@ -104,7 +98,7 @@ Follow the skill's workflow exactly.
 ## Partial Runs
 
 The user may request only part of the pipeline:
-- "Just the job map" → Run Step 1 only, stop after Checkpoint 1
+- "Just the job map" → Run Step 1 only, stop after Progress 1
 - "Score the opportunities" → Verify `job-map.md` exists, run Step 2 only
 - "Generate concepts" → Verify both `job-map.md` and `opportunity-scores.md` exist, run Step 3 only
 - "Continue from step 2" → Verify `job-map.md` exists, run Steps 2-3
