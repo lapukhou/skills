@@ -1,6 +1,6 @@
 ---
 name: jtbd-pipeline
-description: "Runs the full JTBD pipeline from a use case to mobile app concepts in three steps: Job Map, Opportunity Scoring, and App Concept Generation. Use this skill when the user wants to run the full pipeline, go from use case to app concepts end to end, analyze a use case completely, or asks for the full JTBD analysis. Also trigger when the user mentions 'full pipeline', 'end to end analysis', 'use case to concepts', or wants all three JTBD steps in sequence."
+description: "Runs the COMPLETE three-stage JTBD flow end-to-end in one go — Job Map → Opportunity Scoring → App Concept Generation — starting from a use-case.md and producing the job map, opportunity scores, and app concepts, with a checkpoint between each stage. Use ONLY when the user wants the whole sequence or all three stages, not a single step — e.g. 'take this use case all the way to app concepts', 'run the full JTBD pipeline', 'do the complete end-to-end analysis: job map, scoring, then concepts', 'chain all three steps'. Triggers on 'full / whole JTBD pipeline', 'end-to-end', 'use case to concepts', 'all three steps'. Do NOT use this when the user wants just ONE stage — use the jtbd-job-map skill (only the job map), opportunity-scorer (only scoring an existing job map), or app-concept-generator (only concepts from existing scores) instead. This is the JTBD product-analysis flow — NOT a CI/CD build pipeline, a data pipeline, or a generic explainer of the JTBD framework."
 ---
 
 # JTBD Pipeline

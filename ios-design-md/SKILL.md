@@ -1,252 +1,171 @@
 ---
 name: ios-design-md
 description: >-
-  Create, validate, and export a DESIGN.md visual-identity / design-system file for an
-  iOS (iPhone) app — the token + prose source of truth a coding agent reads before
-  building any SwiftUI UI. Use this whenever the user wants to define or update how an
-  iOS app looks (colors, typography, materials, corner shapes, SF Symbols, motion,
-  haptics), asks for a "design system", "visual identity", "design tokens", "DESIGN.md",
-  or "style guide" for an iPhone / iOS / SwiftUI app, or wants to generate a SwiftUI
-  DesignSystem.swift plus an Asset Catalog (Color Sets) from such tokens. Also use to
-  author an iOS DESIGN.md from an app concept or a described "vibe", or to validate an
-  existing one. Authoring or updating a file always includes a mandatory HIG validation
-  pass (grounded via the apple-hig-expert skill) before export. Do NOT use for the base
-  web DESIGN.md format (CSS/Tailwind, px/rem),
-  for pure Human Interface Guidelines review of an existing screen (use
-  apple-hig-expert), or for pure SwiftUI implementation/debugging with no design-token
-  work (use swiftui-expert-skill).
+  Generate an iOS-flavored DESIGN.md — the foundational design system a team sets
+  up BEFORE building screens: machine-readable design tokens (YAML front matter)
+  plus design rationale (prose) that lock in colors, typography, spacing, dark
+  mode, and Dynamic Type as one source of truth, tailored to native iOS (semantic
+  system colors, SF Symbols, Liquid Glass / materials, points & safe-area layout,
+  continuous corners, motion & haptics, accessibility). Use this skill WHENEVER
+  the user wants to create, set up, define, establish, kick off, or document a
+  design system, design tokens, style guide, design language, visual identity, or
+  "look and feel" for an iOS / iPhone / iPadOS / SwiftUI app — even when phrased
+  casually or without saying "DESIGN.md" by name (e.g. "set up design tokens so
+  the team stops eyeballing colors", "make a style guide with colors, fonts,
+  spacing, dark mode", "turn this brand/screenshot into a design system", "establish our
+  app's design language before we build screens"). It runs a mandatory live check
+  of current SwiftUI capabilities (Liquid Glass, tab bars, toolbars, buttons,
+  search, presentations, lists) against Apple's docs first, so the output reflects
+  the CURRENT API surface rather than stale knowledge. Do NOT use it to write
+  SwiftUI screens or generate .xcassets/code (downstream implementation), to
+  review or critique an existing UI against Apple's HIG, to mock up or prototype
+  actual screens, or to build a web or Android design system.
 ---
 
-# iOS DESIGN.md
+# iOS DESIGN.md generator
 
-## What this is
+Produce a single `DESIGN.md` for an iOS product: YAML token front matter + prose
+sections, in the dialect defined by the `@google/design.md` format but mapped
+onto native iOS concepts. The tokens are the normative values; the prose explains
+*why* they exist and *how* to apply them.
 
-A `DESIGN.md` is a self-contained, plain-text description of a product's visual identity
-for coding agents: **YAML front matter** (machine-readable design tokens) + **markdown
-prose** (the rationale and guardrails). The tokens are normative; the prose explains how
-to apply them. Its everyday value is being a **persistent style memory** — the file an
-agent reads before any UI task, so generated screens stay consistent without re-describing
-the look each time.
+This skill emits **only the DESIGN.md** — not Swift, not an Asset Catalog. Code
+generation is a separate downstream concern (contract **G4**).
 
-This skill handles the **iOS profile** (`platform: ios`) — the dialect adapted to Apple
-platforms, which differs from the base web format in concrete ways: points instead of
-px/rem, light/dark color pairs and system semantic colors, Dynamic Type instead of fixed
-font sizes, materials / Liquid Glass instead of box-shadows, continuous (squircle) corners,
-SF Symbols, motion springs, and haptics. The full delta table and the format reference live
-in `references/format.md` — read it before authoring.
+## The contract is the authority
 
-## The lifecycle
+Everything this skill must guarantee is enumerated in
+`references/contract-checklist.md`. Read it before generating — it is the single
+source of truth, used in three roles: the output's self-validation, the eval
+rubric, and this skill's authoring contract. Each procedure step below cites the
+checklist item IDs it satisfies, e.g. (B1–B6). When in doubt, the checklist wins.
 
-A DESIGN.md has four verbs. Detect which one the user needs and jump in.
+`references/design-md-template.md` is a complete, lint-clean reference output.
+Mirror its structure and field conventions — but treat it as a *style reference*,
+not a template to copy verbatim. The palette, typography, voice, and components
+must reflect the user's actual brand/brief, not the reference's (contract **F1**).
 
-1. **Author** — create or substantially extend a DESIGN.md from a concept + a vibe.
-2. **Validate** — a required two-part gate: **structural** (the bundled checker) **and HIG**
-   (a design-soundness review grounded via the apple-hig-expert skill). Both run on every
-   authored or updated file before it's considered done.
-3. **Export** — turn the file into `DesignSystem.swift` + `Assets.xcassets`.
-4. **Integrate** — wire those exported files into an existing Xcode project so the app
-   actually obeys the tokens. This is the "last mile" that connects the .md to running code.
+## Procedure
 
-Most "make me a design system for my app" requests are **Author → Validate → Export →
-Integrate** in sequence. A "generate the Swift/assets" request is **Export** (+ Integrate if
-there's a real project). A "wire this into my app" request is just **Integrate**. If you
-author or change tokens along the way, the Validate gate (including HIG) applies before you
-export or integrate.
+Follow these steps in order. Step 1 is blocking and comes first — do not emit any
+tokens before the Liquid Glass snapshot exists.
 
-Why HIG validation is mandatory, not optional: a DESIGN.md is read by the agent before
-*every* UI task, so a guideline flaw baked into the tokens or prose (a contrast that fails
-in dark mode, glass in the content layer, a sub-44pt control) silently propagates into every
-screen generated from it. The cheapest place to catch a HIG problem is once, at the source —
-not N times across N screens. So the HIG pass is a gate, not a nicety.
+### 1. SwiftUI capability probe — BLOCKING, FIRST  (D1–D7, G1)
 
----
+SwiftUI's UI families (navigation/tab bars, toolbars, buttons & controls, search,
+presentations, lists/scroll, and Liquid Glass) change every iOS release and model
+knowledge goes stale; without verifying against live docs the file would encode
+outdated component patterns. So before anything else, run the probe described in
+`references/swiftui-capability-probe.md`: check the 14-day cache, query Apple's
+docs via the xcode MCP against the pinned pages per family, **confirm, extend, AND
+discover** (read the latest OS from the docs and pick up anything new — e.g.
+post-WWDC betas), then stamp a single `swiftui` snapshot (`verifiedVia`,
+`verifiedOn`, `cacheTtlDays`, `latestKnownOS`, per-family `capabilities` each with
+a `since:` OS, `discovered[]`, `reduceTransparencyFallback: required`).
 
-## Author
+The baseline list in the reference is a floor, not a ceiling — treat anything
+newer the docs reveal as discoverable, don't assume the list is complete.
 
-The goal is a file that is (a) valid, (b) idiomatic for iOS, and (c) actually reflects the
-product's personality — not a generic token dump.
+If the xcode MCP is unavailable, do NOT silently fall back to memory. Ask the
+user to choose: (a) wait / enable the MCP, (b) verify via the web
+(WebFetch/WebSearch on developer.apple.com), or (c) proceed on model knowledge —
+which stamps `verifiedVia: model-knowledge(!)` and a staleness note. See the
+reference for the exact wording.
 
-**Step 1 — Gather the inputs.** You need two things; ask only for what's missing:
-- **The product**: what the app is and its personality (1–2 sentences). If a `concept.md` /
-  `prd.md` exists, read it.
-- **The vibe**: 1–3 reference points or adjectives ("calm, like a paper notebook";
-  "neon arcade"; "a specific app they admire"). This drives accent color, font `design`
-  (rounded/serif/default), corner softness, and density.
+### 2. Resolve platform & deployment target  (G2)
 
-**Step 2 — Start from the template.** Copy `assets/template.DESIGN.md` and fill it in.
-`assets/example-stillwater.DESIGN.md` is a complete worked example to pattern-match against.
+Establish `platform` (ios) and `minTarget`. **Default to iOS 26+ unless the user
+specifies otherwise** — this is the project baseline, so the full current Liquid
+Glass surface is available out of the box and no reconcile is needed. Only when
+the user explicitly names an older target (e.g. "must support iOS 17") does the
+reconcile in step 3 do real work. Don't pester the user to confirm the target
+when they didn't raise it — assume iOS 26 and state the assumption in the output.
 
-**Step 3 — Fill the tokens, following these iOS defaults** (the *why* is in
-`references/hig-decisions.md`, with HIG citations — read it for any non-obvious call):
-- **Colors**: prefer **system semantic colors** (`{ system: label }`, `separator`,
-  grouped/system backgrounds) for anything structural — they adapt to light/dark and
-  contrast for free. Reserve **custom colors** (the accent + a few brand colors) for
-  identity, and use the accent *sparingly*. Every custom color defines **both `light`
-  and `dark`** (plus `lightHC`/`darkHC` when contrast matters), even for a light-only app.
-- **Typography**: build each token from a **Dynamic Type `textStyle`** (largeTitle…caption2)
-  + optional `weight`/`design`/`features`. Never hard-code point sizes — text must scale
-  with the user's setting. Use `design: rounded`/`serif` to set voice; `monospacedDigit`
-  for tickers/timers.
-- **Shapes**: corners are **continuous** (squircle), not circular; use `capsule` for pills.
-- **Materials**: Liquid Glass (`glass-regular`/`glass-clear`) belongs to the **functional
-  layer** (bars, sheets, floating controls) and is mostly system-provided; standard
-  materials (`thin`…`thick`) go in the **content layer**. Don't put glass in content.
-- **Components**: style via system primitives (`buttonStyle`, `controlSize`, `tint`), not
-  raw CSS. There is no hover on touch — design `highlighted`/`selected`/`disabled`. Keep
-  tap targets ≥ **44pt**.
+### 3. Reconcile capabilities with the target  (D4)
 
-**Step 4 — Write the prose**, in the canonical section order (Overview, Colors, Typography,
-Layout, Materials & Depth, Shapes, Components, Do's and Don'ts). Keep it short and specific
-to *this* product. The **Do's and Don'ts** section is where the guardrails live — this is
-deliberately the home for the rules that a separate linter would otherwise check (accent
-sparingly, system colors for structure, Dynamic Type, glass only in the functional layer,
-≥44pt, test Reduce Motion/Transparency). The template ships a strong default set; tailor it.
+For every probed capability (across all families, not just glass), compare its
+`since:` OS to `minTarget`: never specify a component API newer than the
+deployment target as if unconditionally available. Anything newer must be gated
+behind `if #available(...)` with an opaque/tiered fallback, or dropped — and the
+prose must say so. With the default iOS 26 target this is usually a no-op; an
+older target (e.g. iOS 17) is where it does real work. This is the most common
+footgun.
 
-**Step 5 — Ground decisions in HIG as you go.** This skill does **not** re-encode Apple's
-Human Interface Guidelines. When a design call is non-obvious (is this the right component?
-does this contrast pass? is this on-platform?), invoke the **apple-hig-expert** skill, which
-grounds answers in live Apple docs. Don't guess HIG specifics from memory. This inline
-grounding does not replace the mandatory HIG review at the Validate gate — it just reduces
-what that review finds.
+### 4. Take an aesthetic stance — BEFORE tokens  (F1, F3, F4)
 
-**Step 6 — Run the Validate gate before declaring done** (see below). This is **both** the
-structural check (authoring silently-broken YAML is the most common failure) **and** the
-mandatory HIG review. Don't present a DESIGN.md as finished, and don't export it, until both
-have run and any HIG blockers are resolved or explicitly accepted by the user.
+A token file with no point of view drifts into safe defaults — gray neutrals, SF
+Pro default, the system blue. Before emitting tokens, take a light but deliberate
+stance, derived from the brand/brief, in a few lines:
 
----
+- **Personality** — three adjectives + one material anchor ("matte aluminum", "a
+  Moleskine", "warm paper") to check later choices against.
+- **One signature** — a single memorable move; everything else stays calm and
+  systemic so it can breathe.
+- **Type voice** — a `fontDesign` personality + the weight contrast that carries
+  hierarchy.
+- **Dark as its own mood** — not a mechanical inversion of light.
 
-## Validate
+Write it into the **Overview** prose; the rest of the file should trace back to
+it. This is expression *within* the native and accessibility guardrails (F3, §E),
+never at their expense. See `references/ios-aesthetic-levers.md` for the native
+moves to spend on. Don't reflexively inherit the system blue or all-gray neutrals
+when the brand asks for more character (F1).
 
-Validation is a **two-part gate**. Run both before declaring a file done or exporting it.
-Part 1 is mechanical and fast; Part 2 is the mandatory HIG review. The full HIG procedure —
-the dimension checklist, how to invoke the expert, how to triage findings — is in
-`references/hig-review.md`. **Read it and follow it; don't improvise the HIG pass.**
+### 5. Gather style input & emit tokens  (B1–B6, C4, D2, E2–E3)
 
-### Part 1 — Structural (mechanical)
+Understand the brand/brief (a sentence, a screenshot, a brand doc — whatever the
+user gives). Carry the step-4 stance into concrete values. Then emit the YAML
+front matter following the iOS mapping:
 
-Run the bundled checker, then the exporter as a dry run:
+- **colors** — semantic roles (label/background tiers, separator, accent…), each
+  with a `*-dark` companion (→ one Asset Catalog colorset). Not arbitrary
+  brand-hex-only names. (B1, B2)
+- **typography** — every level carries a `textStyle` (Dynamic Type role) and, when
+  non-default, a `fontDesign`. fontSize is the default at `.large`. (B3, B4)
+- **spacing** — points, 8pt-based rhythm. **rounded** — dimensions only. (B5)
+- **shapes** — `cornerStyle: continuous` (squircle) unless circular is justified.
+  Corner style lives here, NEVER inside `rounded` (that is a lint error). (B6, A4)
+- **components** — system-idiomatic, and grounded in the step-1 snapshot: pick the
+  modern verified approach for each family (e.g. tab bar minimize-on-scroll,
+  toolbar spacers, glassProminent primary action, search placement) rather than
+  dated patterns. Interactive ones declare `minHitTarget: 44px`. iOS-specific
+  props (material, cornerStyle, controlSize, feedback) are expected and lint only
+  as warnings. (E4)
+- **icons** — SF Symbols as a first-class block: roles with renderingMode/scale,
+  weightSync. (C4)
+- **motion / haptics / accessibility** — see the template; accessibility declares
+  contrast targets, 44pt hit target, Dynamic Type to AX5, and reactions to the
+  six system settings. (E2, E3)
+- **swiftui** — the capability snapshot from step 1 (all families + `discovered[]`). (D2)
 
-```bash
-python3 scripts/validate.py path/to/DESIGN.md
-```
+### 6. Emit prose sections  (C1–C3, B7, E5, F)
 
-It catches two classes of problem:
-- **Silent YAML drops** — e.g. a key written `bg-raised:{ system: … }` with no space after
-  the colon. YAML quietly discards it, the token vanishes, and nothing errors. The checker
-  flags any `key:`-without-space and compares raw vs parsed token counts.
-- **Structural / profile errors** — missing `light`/`dark` on a custom color, an unknown
-  `textStyle`, a `radius` with `style: capsule` that also sets a `value`, etc. (It uses
-  `jsonschema` against `assets/ios-profile.schema.json` if that library is installed, and
-  falls back to built-in structural checks otherwise.)
+Write the prose: the 8 base sections in canonical order (Overview, Colors,
+Typography, Layout, Elevation & Depth, Shapes, Components, Do's and Don'ts), then
+the three iOS extensions (Motion & Feedback, Iconography, Accessibility), each
+with its own Do's/Don'ts. Keep it terse and explain *why*. Tokens and prose must
+stay coherent — no role described without a token, no token unexplained (B7). No
+meaning may rest on color/motion/weight alone (E5).
 
-Then confirm it actually exports (if it exports, the shape is sound):
+### 7. Self-lint  (A1–A5)
 
-```bash
-python3 scripts/export-ios.py path/to/DESIGN.md --out /tmp/ds-check
-```
+Run `npx --yes @google/design.md lint <file>`. It must exit `0` with
+`summary.errors == 0`. Fix any real error — most likely a non-dimension value in
+`rounded` (move it to `shapes`, A4) or a broken token reference. Re-lint until
+clean.
 
-### Part 2 — HIG review (mandatory, design-soundness)
+### 8. Report, filtering expected warnings  (A5, H)
 
-The structural check proves the file is *well-formed*; it says nothing about whether the
-design itself is *sound*. That judgment belongs to Apple's guidelines, and this skill does
-not re-encode them — so route it to the **apple-hig-expert** skill, which reviews the design
-spec against live Apple docs and returns cited findings.
+A valid iOS file produces ~20–25 warnings by design — the format's "accept with
+warning" behavior for iOS extensions. Filter these out of the user-facing report
+using the allowlist in the checklist's §H (unrecognized iOS sub-tokens, "no
+primary color", orphaned semantic/`*-dark` tokens, large-text contrast). Surface
+only warnings that are NOT on the allowlist — those are real signals. Tell the
+user the file is lint-clean and summarize what was generated.
 
-Procedure (full version in `references/hig-review.md`):
-1. Invoke **apple-hig-expert** with the DESIGN.md as the artifact, asking it to review the
-   design-system decisions across the standard dimensions — color (contrast in both
-   appearances, system-vs-custom, accent restraint), Dynamic Type, materials / Liquid Glass
-   placement, corner shape, component styles & states, 44pt targets & layout margins, SF
-   Symbols, and motion / Reduce Motion.
-2. Triage the findings into **blockers** (a real HIG violation that would ship into every
-   screen) and **advisories** (judgment calls / nice-to-haves).
-3. **Resolve blockers** by editing the tokens or the Do's/Don'ts prose, then re-run Part 1.
-4. Surface the cited findings to the user. Do **not** export with unresolved blockers unless
-   the user explicitly accepts them.
+## Notes
 
-This is the gate's whole point: fix a guideline problem once, in the source of truth, rather
-than letting it propagate into N generated screens.
-
----
-
-## Export
-
-Turn the tokens into artifacts Xcode consumes directly:
-
-```bash
-python3 scripts/export-ios.py path/to/DESIGN.md --out <build-dir> [--accent-name AccentColor]
-```
-
-Produces:
-- `<build-dir>/Assets.xcassets/` — a `.colorset` per **custom** color with appearance-qualified
-  entries (light / dark / high-contrast), plus an `AccentColor` set from `tintColor`. System
-  colors are intentionally skipped — the OS resolves them at runtime.
-- `<build-dir>/DesignSystem.swift` — `enum DS` with `Colors`, `Typography` (as scaling
-  `Font.system(.style, design:)`), `Spacing`, `Radius`, `Materials`, `Motion`, `Haptics`.
-
-Why export at all rather than letting an agent inline values: (1) light/dark/contrast
-adaptation must live in an Asset Catalog to be resolved by iOS at runtime — it can't be a
-hard-coded hex; (2) one generated source of truth means "edit a token, regenerate, every
-view updates" instead of hex drifting across the codebase.
-
-`--out` (above) produces a standalone folder. To wire straight into an existing project,
-use `--into` — see **Integrate** next.
-
----
-
-## Integrate
-
-Export drops files in a folder; Integrate puts them where the Xcode target actually picks
-them up. There are real footguns here (clobbering the project's `AppIcon`, files not in the
-target), so prefer the one-shot mode and read `references/integrate.md` before doing it by hand.
-
-**One-shot (preferred).** Point the exporter at the project's existing asset catalog:
-
-```bash
-python3 scripts/export-ios.py path/to/DESIGN.md --into path/to/YourApp/Assets.xcassets
-```
-
-This merges each custom `*.colorset` into that catalog **without touching its `Contents.json`
-or `AppIcon`**, overwrites `AccentColor` from `tintColor` (so the app's global accent becomes
-the DESIGN.md accent — call this out to the user), and writes `DesignSystem.swift` to the
-catalog's parent folder (the source dir). Override the Swift destination with `--swift-out`.
-
-**Then:**
-- **Target membership.** Xcode 16+ projects use synchronized file groups, so a file dropped
-  in the source folder is auto-included — nothing to do. Older projects need
-  `DesignSystem.swift` added to the target manually (it won't compile otherwise).
-- **Consume the tokens.** UI code now references `DS.Colors.accent`, `DS.Typography.body`,
-  `DS.Radius.lg`, `.buttonStyle(.glassProminent).tint(DS.Colors.accent)`, etc. This is where
-  the .md finally drives the pixels.
-- **Verify by building** (`xcodebuild … build`, or ask the user to build in Xcode). A clean
-  build is the real proof the integration took.
-
-The full procedure, manual fallback, and gotchas are in `references/integrate.md`.
-
----
-
-## File map
-
-- `references/format.md` — the iOS profile: delta-vs-web table, section order, Dynamic Type
-  size reference. **Read before authoring.**
-- `references/hig-decisions.md` — the HIG-grounded defaults + citations behind the tokens.
-- `references/hig-review.md` — the mandatory HIG validation procedure: dimension checklist,
-  how to drive apple-hig-expert, how to triage and record findings. **Read before the Validate gate.**
-- `references/integrate.md` — wiring exported files into a real Xcode project: the `--into`
-  one-shot, the manual fallback, target membership, AccentColor, and the gotchas. **Read before Integrate.**
-- `assets/template.DESIGN.md` — empty skeleton to copy.
-- `assets/example-stillwater.DESIGN.md` — complete worked example.
-- `assets/ios-profile.schema.json` — front-matter schema (used by `validate.py`).
-- `scripts/export-ios.py` — the exporter.
-- `scripts/validate.py` — the checker.
-
-## Out of scope
-
-- **Making the agent always read DESIGN.md before UI work** is a *project convention*
-  (a line in `CLAUDE.md` or a hook), not this skill's job. Mention it if the user asks how
-  to operationalize the file, but don't try to enforce it from here.
-- This skill runs a mandatory HIG review **of the design system** (via apple-hig-expert) as
-  its Validate gate. Ad-hoc HIG review of an already-built **screen** is apple-hig-expert's
-  own job — invoke it directly for that, no need to route through this skill. SwiftUI
-  implementation → **swiftui-expert-skill**.
+- Native-leaning by default: build on system semantics; make custom expression
+  intentional and bounded (contract **F3**).
+- If the user later wants Swift/`.xcassets` from this DESIGN.md, that is a
+  separate skill — don't conflate (G4).

@@ -1,0 +1,26 @@
+{
+  "skill_name": "swift-charts",
+  "evals": [
+    {
+      "id": 0,
+      "name": "mood-trend-from-scratch",
+      "prompt": "I'm building a SwiftUI iOS app. I have this model:\n\n```swift\nstruct MoodEntry: Identifiable {\n    let id = UUID()\n    let date: Date\n    let score: Int   // 0...100, higher = better mood\n}\n```\n\nAdd a `MoodTrendView` that shows an array of these entries as a polished line chart. I want it to look like something from a real shipping Apple app, not a default Swift Charts chart. Save it as MoodTrendView.swift.",
+      "expected_output": "A SwiftUI view using Swift Charts (import Charts) with a LineMark over date/score, polished styling (gradient and/or area fill, smoothing, quiet/customized axes, an emphasized marker for the latest point), a pinned Y domain, and accessibility labels. Should compile-plausibly and read as designed rather than default.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "polish-default-bar-chart",
+      "prompt": "This steps chart looks really generic and default — it's in DefaultStepsChart.swift. Make it look designed and premium. Keep it a bar chart, but give it the polish you'd see in a real Apple app.",
+      "expected_output": "An edited DefaultStepsChart.swift where the BarMark bars get a gradient and rounded corners, the axes are quieted/customized (fewer gridlines, secondary-colored labels), the chart gets card chrome, and ideally accessibility labels — while remaining a bar chart of the same data.",
+      "files": ["inputs/DefaultStepsChart.swift"]
+    },
+    {
+      "id": 2,
+      "name": "pick-correct-mark-scatter",
+      "prompt": "I have sleep data: for each night I track hoursSlept (a Double) and nextDayEnergy (an Int from 1 to 10). I want to visualize whether sleeping more is associated with more energy the next day. Build a SwiftUI chart for this and save it as SleepEnergyChart.swift.",
+      "expected_output": "A SwiftUI Swift Charts view that uses PointMark to make a scatter plot of hoursSlept (x, quantitative) vs nextDayEnergy (y), since the question is about correlation between two quantities — NOT a line or bar chart. Bonus: styled points, sensible axes, accessibility.",
+      "files": []
+    }
+  ]
+}
