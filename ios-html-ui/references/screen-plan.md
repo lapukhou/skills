@@ -29,7 +29,7 @@ Don't invent scope the input doesn't imply — no onboarding, settings, social, 
 
 ## Derive the flow(s) and navigation structure
 
-- Order the views the way a user moves through them — that order becomes the left-to-right layout and the `connect()` arrows.
+- Order the views the way a user moves through them — that order becomes the left-to-right board layout (and the prototype's flow).
 - Decide the structural pattern (tab bar / single navigation stack / a modal creation flow) — pick the iOS-idiomatic choice for an app whose core job is what you identified, and keep push-vs-present, large-title-vs-inline, and CTA/search placement consistent across the views.
 
 ## Sample data

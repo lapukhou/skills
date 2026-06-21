@@ -1,18 +1,22 @@
-# UX Spec Template — iOS MVP (Garrett Planes)
+# UX Spec Template — Mobile MVP (Garrett Planes)
 
 This file defines the exact structure of the output `UX.md`, sub-section formats with examples, and a mapping from the input concept.md to UX spec destinations.
+
+The spec is **platform-agnostic**: the only platform assumption is "mobile". No OS names, platform APIs, frameworks, icon libraries, named haptic types, or OS version numbers anywhere — those choices are made downstream in `DESIGN.md`. System-level needs are stated as abstract capabilities ("requires system permission to observe usage of user-selected apps"), and system features by their generic names ("do-not-disturb", "system text scaling", "screen reader").
 
 ## Top-level skeleton
 
 ```
 ---
-title: "[Concept Name] — iOS MVP UX Spec"
+title: "[Concept Name] — Mobile MVP UX Spec"
 source_concept: "./CONCEPT.md"
-platform: iOS
-tags: [ux-spec, ios, mvp]
+source_hashes:
+  CONCEPT.md: "[sha256-12 — compute with `shasum -a 256 CONCEPT.md | cut -c1-12`]"
+platform: mobile
+tags: [ux-spec, mobile, mvp]
 ---
 
-# [Concept Name] — iOS MVP UX Spec
+# [Concept Name] — Mobile MVP UX Spec
 
 ## Overview
 ## Scope
@@ -46,8 +50,8 @@ A table — one row per mechanic in concept.md `Core Mechanisms`. IDs are stable
 
 | ID | Feature | Purpose (≤ 10 words) | Trigger | Behavior | Depends on |
 |----|---------|----------------------|---------|----------|------------|
-| F1 | Friction Glass | Reduce scroll reward post-bedtime | Monitored app foregrounded after target time | Autoplay off at T=0; color desaturates per schedule; swipe delay adds at T+5 | iOS Screen Time / DeviceActivity permission |
-| F2 | One-Tap Off-Ramp | Give user a cheap exit | Long-press on screen edge or Back-Tap triple | Feed dims; 3–4 min breath audio; returns to home | Microphone permission (optional, for audio only) |
+| F1 | Friction Glass | Reduce scroll reward post-bedtime | Monitored app foregrounded after target time | Autoplay off at T=0; color desaturates per schedule; swipe delay adds at T+5 | System permission to observe usage of user-selected apps |
+| F2 | One-Tap Off-Ramp | Give user a cheap exit | Long-press on screen edge or device shortcut gesture | Feed dims; 3–4 min breath audio; returns to home | Audio playback (no permission); microphone optional |
 
 Behavior cells are declarative specs, not requirements. Depends-on is platform-level preconditions — nothing about server or database.
 
@@ -60,7 +64,7 @@ A table — one row per distinct content type the app stores or displays. No fie
 | Scroll session | app id, start, end, duration past bedtime | 90 days rolling | Morning Replay, Weekly Pattern |
 | Off-ramp event | timestamp, completion (boolean) | 90 days rolling | Morning Replay, Weekly Pattern counter |
 
-Do not describe storage mechanism (Core Data, CloudKit, SQLite, etc.). That is technical.
+Do not describe storage mechanism (databases, sync services, file formats). That is technical.
 
 ### Out-of-Scope Mechanics (functional)
 
@@ -91,7 +95,7 @@ Root (overlay-only product — no tab bar, no persistent chrome)
 
 Also list, below the tree:
 
-- **Entry points**: how users arrive in the app each day (push, overlay trigger, home-screen launch, Siri intent…)
+- **Entry points**: how users arrive in the app each day (push, overlay trigger, home-screen launch, voice-assistant / system shortcut…)
 - **Dead ends**: any view with no forward navigation, and what the user does there
 - **Deep links** (if the concept implies them): one line each
 
@@ -120,7 +124,7 @@ Example:
 
 ```
 #### Flow A: Post-Bedtime Scroll (Core Loop)
-Precondition: Bedtime passed. User has granted Screen Time permission. Monitored app foregrounded.
+Precondition: Bedtime passed. User has granted the usage-observation permission. Monitored app foregrounded.
 Actors: user, system
 1. User opens TikTok → system detects monitored-app foreground event
 2. System applies Friction Glass T=0 overlay → autoplay off, color desaturates 10%
@@ -138,9 +142,9 @@ Global principles — bulleted. Each applies across the product.
 
 - All destructive / skip actions require long-press ≥ 500ms. No tap-to-skip anywhere.
 - Drift Meter is never dismissable within a monitored-app session.
-- Haptic feedback on off-ramp trigger: `.soft` impact at gesture start, `.rigid` at completion.
-- Reduce Motion disables desaturation animation but not the end state.
-- All system sounds respect device silent switch and Focus mode.
+- Haptic feedback on off-ramp trigger: a soft tap at gesture start, a firm pulse at completion.
+- The system reduce-motion setting disables the desaturation animation but not the end state.
+- All product sounds respect silent mode and do-not-disturb.
 
 Aim for 4–10 bullets. These are the rules a reviewer would ask about in a kickoff.
 
@@ -169,7 +173,7 @@ A table — one row per view. Keep view names identical to Structure/IA.
 | ID | View | Entry point | Primary job | Dismissal |
 |----|------|-------------|-------------|-----------|
 | V1 | In-App Overlay | Automatic: monitored-app foreground post-bedtime | Make scrolling progressively less rewarding | Monitored app backgrounded |
-| V2 | Off-Ramp | Long-press edge, or Back-Tap triple | Give user a 3–4 min guided exit | Timer complete → home; or long-press-skip |
+| V2 | Off-Ramp | Long-press edge, or device shortcut gesture | Give user a 3–4 min guided exit | Timer complete → home; or long-press-skip |
 | V3 | Morning Replay | Morning push notification, or app launch before 11am | Show last night's scroll timeline | Swipe down, or tap Done |
 | V4 | Weekly Pattern | Pushed from Morning Replay header | Show 7-night trend | Back |
 | V5 | Settings | Pushed from Morning Replay top-right gear | Adjust monitored apps, bedtime, gesture | Back |
@@ -234,18 +238,18 @@ Repeat for every view in the inventory.
 
 ### Navigation Design
 
-3–6 bullets naming the navigation pattern and its iOS primitives.
+3–6 bullets naming the navigation patterns. Pattern names only ("stack navigation", "full-screen modal", "bottom sheet") — never platform component or API names.
 
 Example:
 - Overlay-first product. The app has no persistent tab bar or home.
-- Morning Replay and Settings use `NavigationStack` (iOS 16+).
-- Off-Ramp presents as `fullScreenCover` to suppress standard swipe-down-to-dismiss.
+- Morning Replay and Settings use stack navigation (push / back).
+- Off-Ramp presents as a full-screen modal that suppresses the standard swipe-down-to-dismiss.
 - Weekly Pattern pushes onto Morning Replay's stack — it is not a modal.
-- Off-Ramp gesture is implemented as a screen-edge long-press inside the overlay layer, not a system-level gesture; Back-Tap is an alternative per user preference.
+- Off-Ramp gesture is a screen-edge long-press inside the overlay layer, not a system-level gesture; a device shortcut gesture is an alternative per user preference.
 
 ## Surface
 
-Four sub-sections. Keep qualitative. No pixel values, no hex codes, no specific type sizes.
+Four sub-sections. Keep qualitative and tech-free. No pixel values, no hex codes, no specific type sizes, no platform/API/framework names. Stylistic transition timing is stated as a tier — **instant / fast / standard / slow** — and gets its concrete durations and easings in `DESIGN.md`. A number is allowed only when the duration IS the mechanic (a 4s/6s breath cadence, a 10s long-press-to-dismiss), not when it styles a transition.
 
 ### Visual Tone
 
@@ -257,19 +261,18 @@ Example:
 - Monochrome except for the Drift Meter's amber → red drift signal.
 - No gradients, no shadows, no bouncy springs. Motion is linear or ease-out-only.
 
-### iOS Platform Conventions
+### System Integration
 
-Bullets specifying which iOS systems and components the product uses. Be specific about API families where they affect the flow.
+Bullets stating which system-level capabilities the product depends on and how it reacts to system settings. Abstract and tech-free: capabilities by what they do, system settings by their generic names. The mapping to concrete platform APIs happens in `DESIGN.md` / engineering.
 
-- **Screen Time / DeviceActivity**: required for monitored-app detection and Friction Glass injection (iOS 16+).
-- **Focus / DND**: Morning Replay respects Focus. No push during Sleep Focus except the morning wake-up.
-- **Dark Mode**: required. Product does not render in Light Mode.
-- **Dynamic Type**: supported in Morning Replay, Weekly Pattern, Settings. Overlay components use fixed system sizes (Drift Meter is a data-dense indicator, not body text).
-- **Haptics**: `.soft` at Off-Ramp trigger, `.rigid` at completion. No haptic in Overlay steady state.
-- **SF Symbols**: used for Settings and Replay chrome. Not used in Overlay.
-- **VoiceOver**: Drift Meter announces drift + projection on focus. Off-Ramp audio guidance is primary; visual is supplementary.
-- **Reduce Motion**: disables desaturation animation; jumps to end state per friction schedule.
-- **App Intents**: "Pause tonight" exposed as Shortcut and Siri intent.
+- **Usage observation**: requires system permission to observe usage of user-selected apps (powers monitored-app detection and Friction Glass).
+- **Do-not-disturb**: Morning Replay respects it. No push during the night's quiet hours except the morning wake-up.
+- **Dark appearance**: required. Product does not render a light theme at MVP.
+- **System text scaling**: supported in Morning Replay, Weekly Pattern, Settings. Overlay components use fixed sizes (Drift Meter is a data-dense indicator, not body text).
+- **Haptic feedback**: a soft tap at Off-Ramp trigger, a firm pulse at completion. None in Overlay steady state.
+- **Screen reader**: Drift Meter announces drift + projection on focus. Off-Ramp audio guidance is primary; visual is supplementary.
+- **Reduce motion**: disables desaturation animation; jumps to end state per friction schedule.
+- **System shortcuts / voice assistant**: "Pause tonight" exposed as a system-level shortcut.
 
 ### Copy Voice
 
@@ -283,23 +286,23 @@ Example:
 
 ### Motion & Feedback
 
-- Desaturation ramps linearly over 600ms on each friction-stage transition.
+- Desaturation ramps linearly (standard tier) on each friction-stage transition.
 - Swipe delay is not animated — it simply delays the response. No visual feedback that delay was applied.
-- Off-Ramp entry: feed audio fades 400ms; visual crossfade to black 800ms; breath circle pulses 4s in / 6s out.
-- All animation respects `UIAccessibility.isReduceMotionEnabled` → jumps to end state.
+- Off-Ramp entry: feed audio fades out (fast), visual crossfades to black (slow); breath circle pulses 4s in / 6s out (mechanic timing — the breath cadence).
+- All animation respects the system reduce-motion setting → jumps to end state.
 
 ## Out of Scope
 
 Flat bulleted list. Each bullet is concrete and functional. Rationale only if non-obvious (one sub-line).
 
-- No alarm clock — defers to iOS Clock app.
+- No alarm clock — defers to the system clock app.
 - No sleep-story or meditation library beyond the 3–4 min Off-Ramp audio.
 - No hard blocks on monitored apps — Friction Glass dims and slows, never prevents.
 - No social features, leaderboards, or partner pairing.
 - No daytime activation — product only operates after target bedtime.
 - No smart-home integration.
-- No Apple Watch companion at MVP. *(Deferred — watch is where a future nudge could live.)*
-- No iPad / macOS support at MVP.
+- No smartwatch companion at MVP. *(Deferred — the wrist is where a future nudge could live.)*
+- No tablet / desktop support at MVP.
 
 ## Open Questions
 

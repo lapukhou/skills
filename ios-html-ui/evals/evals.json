@@ -5,7 +5,7 @@
       "id": 0,
       "eval_name": "idea-board-explicit",
       "prompt": "I have an app idea: a wake-up alarm that can't be silenced until you complete a pre-committed physical mission — like photographing a specific object in your kitchen. The night before, you write down tomorrow's first action and why it matters, and that gets replayed when you successfully wake. It's for chronic snoozers. Make me a Figma-style board of the main screens.",
-      "expected_output": "The skill (a) derives a lightweight screen plan from the free-form idea — core job, primary user, dark/calm tone, ~4-8 views with states and a flow — without requiring a PRD, choosing iOS-idiomatic navigation and components; (b) since the user explicitly asked for a board, builds mockups.html (does not need to ask the output question) as a dark pannable/zoomable canvas board with static 390x844 iPhone mockups as labelled frames, each with a painted 9:41 status bar + Dynamic Island + home indicator and Lucide glyphs; (c) renders the load-bearing views AND multiple meaningful states side by side, in flow order with connector arrows; (d) Liquid Glass only on the nav/control layer, restrained accent; (e) reports what it understood and which views/states rendered.",
+      "expected_output": "The skill (a) derives a lightweight screen plan from the free-form idea — core job, primary user, dark/calm tone, ~4-8 views with states and a flow — without requiring a PRD, choosing iOS-idiomatic navigation and components; (b) since the user explicitly asked for a board, builds mockups.html (does not need to ask the output question) as a dark pannable/zoomable canvas board with static 390x844 iPhone mockups as labelled frames, each with a painted 9:41 status bar + Dynamic Island + home indicator and Lucide glyphs; (c) renders the load-bearing views AND multiple meaningful states side by side, in flow order; (d) Liquid Glass only on the nav/control layer, restrained accent; (e) reports what it understood and which views/states rendered.",
       "files": []
     },
     {
@@ -26,7 +26,7 @@
       "id": 3,
       "eval_name": "ux-spec-input-both",
       "prompt": "Here's the UX.md from our concept. Give me both a board and a clickable prototype.",
-      "expected_output": "Because the input is a full UX.md (Garrett planes), the skill reads it via spec-extraction (View Inventory, Core Flows, Surface) instead of inventing structure, and honours its visual tone / copy voice verbatim. It builds BOTH mockups.html (every load-bearing view + its states as labelled frames with connectors) and prototype.html (one device, 3-5 views wired into the core flow with the go() router), both from the same shell with painted status bar, Lucide glyphs, and Liquid Glass on the nav layer only. Reports both file paths and any spec ambiguities it resolved.",
+      "expected_output": "Because the input is a full UX.md (Garrett planes), the skill reads it via spec-extraction (View Inventory, Core Flows, Surface) instead of inventing structure, and honours its visual tone / copy voice verbatim. It builds BOTH mockups.html (every load-bearing view + its states as labelled frames) and prototype.html (one device, 3-5 views wired into the core flow with the go() router), both from the same shell with painted status bar, Lucide glyphs, and Liquid Glass on the nav layer only. Reports both file paths and any spec ambiguities it resolved.",
       "files": []
     }
   ]

@@ -19,21 +19,29 @@ This script instead finds moments of REST:
      and never settle, so they are excluded by construction.
   4. Pick each run's representative from its MOST stationary frame (settled
      state: buttons fully shown, loaders done) — not the first frame.
-  5. Dedup ONLY temporally-adjacent near-identical runs (one screen split by a
-     mid-screen animation), using phash hash_size=16 (256-bit, discriminates
-     text/pose) — never collapse distinct sequential screens.
-  6. Grab the full-res frame at each timestamp and write:
+  5. Drop representatives that are near-UNIFORM (a blank/dimmed transition: a
+     sheet mid-present, a dark-over-dark cross-fade that momentarily settles
+     below the motion threshold). A real screen carries visual detail; a blank
+     one has grayscale stddev below --min-detail, so it is rejected.
+  6. Dedup temporally-adjacent near-identical runs (one screen split by a
+     mid-screen animation) at the generous --dedup threshold, THEN collapse
+     GLOBAL exact-revisits (the same screen shown again later in the recording —
+     navigated back home, reopened a tab) at the tight --global-dedup threshold.
+     Both use phash hash_size=16 (256-bit, discriminates text/pose); the tight
+     global pass merges only near-identical frames, so distinct screens that
+     merely share a template stay separate.
+  7. Grab the full-res frame at each timestamp and write:
        <name>_screens/screen_NN__tSS.S__durX.Xs.png   (name carries t + duration)
        <name>_screens/manifest.csv
        <name>_screens/contactsheet.png                (labeled, for curation)
 
 Usage:
     python3 extract_screens.py recording.mp4
-    python3 extract_screens.py recording.mov --fps 12 --still 3.5 --min-still 0.33 --dedup 12 --keep-brief
+    python3 extract_screens.py recording.mov --fps 12 --still 3.5 --min-still 0.33 --dedup 12 --global-dedup 6 --min-detail 6 --keep-brief
 
 Requires: ffmpeg + ffprobe on PATH, and `pip install Pillow imagehash`.
 """
-import os, sys, csv, shutil, argparse, subprocess, tempfile
+import os, sys, csv, glob, shutil, argparse, subprocess, tempfile
 from PIL import Image, ImageChops, ImageStat, ImageDraw
 import imagehash
 
@@ -42,10 +50,20 @@ def run(cmd):
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def extract_screens(video, fps, still_thresh, min_still_s, dedup_thr, analyze_w, keep_brief):
+def extract_screens(video, fps, still_thresh, min_still_s, dedup_thr, global_thr, min_detail, analyze_w, keep_brief):
     name = os.path.splitext(os.path.basename(video))[0]
     out_dir = f"{name}_screens"
     os.makedirs(out_dir, exist_ok=True)
+    # Clear prior outputs: the filename encodes t/dur, so a re-run that picks a
+    # slightly different representative would otherwise leave the old still behind
+    # as an orphan (not in the new manifest) and pollute the set across runs.
+    for old in glob.glob(os.path.join(out_dir, "screen_*.png")):
+        os.remove(old)
+    for old in ("manifest.csv", "contactsheet.png"):
+        p = os.path.join(out_dir, old)
+        if os.path.exists(p):
+            os.remove(p)
+    shutil.rmtree(os.path.join(out_dir, "brief"), ignore_errors=True)
     min_still = max(2, round(min_still_s * fps))
 
     tmp = tempfile.mkdtemp(prefix="screens_")
@@ -91,14 +109,25 @@ def extract_screens(video, fps, still_thresh, min_still_s, dedup_thr, analyze_w,
     def settled_idx(a, b):
         return min(range(a, b + 1), key=lambda k: motion[k] + (motion[k + 1] if k + 1 < n else 0))
 
-    reps = []
+    # 4b. reject near-UNIFORM representatives: a blank/dimmed transition (sheet
+    #     mid-present, dark-over-dark fade) can settle the motion signal but is
+    #     not a real screen — its grayscale stddev is far below any content
+    #     screen. Report rejections; never drop silently.
+    reps, blanks = [], []
     for a, b, length in runs:
         k = settled_idx(a, b)
-        reps.append({"t": k / fps, "dur": length / fps,
-                     "phash": imagehash.phash(Image.open(os.path.join(tmp, frames[k])), hash_size=16)})
+        img = Image.open(os.path.join(tmp, frames[k]))
+        detail = ImageStat.Stat(img.convert("L")).stddev[0]
+        rep = {"t": k / fps, "dur": length / fps,
+               "phash": imagehash.phash(img, hash_size=16), "detail": detail}
+        (blanks if detail < min_detail else reps).append(rep)
+    if blanks:
+        print(f"    near-blank transitions rejected: {len(blanks)} "
+              f"(detail < {min_detail})")
 
-    # 5. collapse ONLY adjacent near-identical runs (same screen split by an
-    #    in-screen animation). Distinct sequential screens stay separate.
+    # 5a. collapse ADJACENT near-identical runs (one screen split by an in-screen
+    #     animation) at the generous threshold. Distinct sequential screens stay
+    #     separate because the merge is temporally adjacent only.
     reps.sort(key=lambda r: r["t"])
     kept = []
     for r in reps:
@@ -107,6 +136,20 @@ def extract_screens(video, fps, still_thresh, min_still_s, dedup_thr, analyze_w,
                 kept[-1] = r          # keep the more-settled (longer) instance
         else:
             kept.append(r)
+
+    # 5b. collapse GLOBAL exact-revisits — the same screen shown again later in
+    #     the recording (back to home, reopened tab). TIGHT threshold so only
+    #     near-identical frames merge; screens sharing a template differ by more
+    #     and stay separate. First occurrence (earliest in the flow) is kept.
+    if global_thr and global_thr > 0:
+        unique = []
+        for r in kept:
+            if any((r["phash"] - u["phash"]) <= global_thr for u in unique):
+                continue
+            unique.append(r)
+        if len(unique) < len(kept):
+            print(f"    global exact-revisits removed: {len(kept) - len(unique)}")
+        kept = unique
     print(f"    unique settled screens: {len(kept)}")
 
     # 6. full-res grab + manifest
@@ -148,6 +191,11 @@ def extract_screens(video, fps, still_thresh, min_still_s, dedup_thr, analyze_w,
         print(f"Note: {len(brief)} brief sub-{min_still_s}s flashes were dropped "
               f"(around {ts}{'…' if len(brief) > 12 else ''}). "
               f"Re-run with --keep-brief if a real screen was shown that quickly.")
+    if blanks:
+        bts = ", ".join(f"{b['t']:.0f}s" for b in blanks[:12])
+        print(f"Note: {len(blanks)} near-blank transition frame(s) rejected "
+              f"(around {bts}{'…' if len(blanks) > 12 else ''}). "
+              f"Lower --min-detail (0 disables) if a real, very sparse screen was dropped.")
     return out_dir, manifest
 
 
@@ -184,10 +232,17 @@ if __name__ == "__main__":
                    help="minimum rest duration in seconds to count as a screen (default 0.33)")
     p.add_argument("--dedup", type=int, default=12,
                    help="phash16 distance to collapse ADJACENT near-identical runs (default 12)")
+    p.add_argument("--global-dedup", type=int, default=6,
+                   help="phash16 distance to collapse GLOBAL exact-revisits of the same screen "
+                        "anywhere in the recording; tight so distinct screens survive (default 6, 0 disables)")
+    p.add_argument("--min-detail", type=float, default=6.0,
+                   help="reject near-blank transition frames whose grayscale stddev is below this "
+                        "(default 6.0, 0 disables)")
     p.add_argument("--analyze-w", type=int, default=96, help="frame width used for motion analysis (default 96)")
     p.add_argument("--keep-brief", action="store_true",
                    help="also save sub-min-still flashes to <out>/brief/ for manual review")
     a = p.parse_args()
     if not os.path.isfile(a.video):
         sys.exit(f"No such file: {a.video}")
-    extract_screens(a.video, a.fps, a.still, a.min_still, a.dedup, a.analyze_w, a.keep_brief)
+    extract_screens(a.video, a.fps, a.still, a.min_still, a.dedup, a.global_dedup, a.min_detail,
+                    a.analyze_w, a.keep_brief)

@@ -4,7 +4,7 @@ Non-negotiable rules for the **clickable prototype** output. Same shell and the 
 
 ## One device, the same mock as the board
 
-Start from `assets/shell.html`. Place a **single** `.frame` → `.device` → `.screen` on the canvas (skip connectors and extra frames). The device mock, the painted status bar (`9:41` + Dynamic Island), the home indicator, the Liquid Glass material, and the Lucide-icon HUD are identical to the board — a prototype screen looks exactly like a board frame, just clickable.
+Start from `assets/shell.html`. Place a **single** `.frame` → `.device` → `.screen` on the canvas (skip the extra frames). The device mock, the painted status bar (`9:41` + Dynamic Island), the home indicator, the Liquid Glass material, and the Lucide-icon HUD are identical to the board — a prototype screen looks exactly like a board frame, just clickable.
 
 - The canvas/HUD still pan and zoom, so the device stays framed and centered (`fitAll()` runs on load). That's fine — it's how you reuse the one shell.
 - Time is always `9:41`; the Dynamic Island is a solid black pill; on a `.screen.light` the status glyphs flip dark.

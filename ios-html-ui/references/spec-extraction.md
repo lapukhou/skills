@@ -1,6 +1,6 @@
 # Spec → screens: extraction cheat sheet
 
-Read this only when the input **is** a `UX.md` / PRD (Garrett's UX-planes). It maps each section to concrete screen decisions. The mapping serves both outputs: for the **prototype**, flows/interactions become taps and transitions; for the **board**, the same flows become connectors and each state becomes its own frame. Where a note below says "router" / "tap handler," read it as "the prototype's `go()` wiring" — for a board, render those states as separate frames instead.
+Read this only when the input **is** a `UX.md` / PRD (Garrett's UX-planes). It maps each section to concrete screen decisions. The mapping serves both outputs: for the **prototype**, flows/interactions become taps and transitions; for the **board**, the same flows become the left-to-right frame order and each state becomes its own frame. Where a note below says "router" / "tap handler," read it as "the prototype's `go()` wiring" — for a board, render those states as separate frames instead.
 
 ## Overview
 

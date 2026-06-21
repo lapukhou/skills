@@ -7,7 +7,7 @@ description: Turns ANY iOS app input — a one-line idea, a paragraph, a concept
 
 Generate self-contained HTML iPhone screens from whatever the user gives you. Two output shapes, one shell:
 
-- **`mockups.html`** — a **static design board**: the load-bearing views *and their meaningful states* laid out side by side on a pannable, zoomable Figma/Sketch-style canvas, with flow connectors. Best for surveying the whole app and comparing states. Screens are inert (canvas pans/zooms; the screens don't respond to taps).
+- **`mockups.html`** — a **static design board**: the load-bearing views *and their meaningful states* laid out side by side on a pannable, zoomable Figma/Sketch-style canvas. Best for surveying the whole app and comparing states. Screens are inert (canvas pans/zooms; the screens don't respond to taps).
 - **`prototype.html`** — a **clickable prototype**: one device, centered, that you **tap through** screen to screen (push + fullScreenCover transitions). Best for *feeling* a single flow before build.
 
 Both render from `assets/shell.html`: the same 390×844 device mock, painted status bar + Dynamic Island + home indicator, Liquid Glass material on the nav/control layer, [Lucide](https://lucide.dev) icons, and the same restrained iOS-idiomatic look. The board lays out many frames; the prototype puts one device on that same canvas and makes its views clickable.
@@ -59,16 +59,16 @@ Omit states only meaningful at runtime (a live camera capture, an alarm firing) 
 
 ### 5. Build from the single shell
 
-Read `references/board-rules.md` (board) or `references/prototype-rules.md` (prototype) before writing HTML, then start from `assets/shell.html`. It bakes in the canvas, pan/zoom, the device mock, the painted status bar, the Liquid Glass material, the Lucide-icon HUD, the `connect()` connector helper, and the `go()` view router.
+Read `references/board-rules.md` (board) or `references/prototype-rules.md` (prototype) before writing HTML, then start from `assets/shell.html`. It bakes in the canvas, pan/zoom, the device mock, the painted status bar, the Liquid Glass material, the Lucide-icon HUD, and the `go()` view router.
 
 **Shared rendering (both modes):**
 - One device per screen: `.device > .screen > [.statusbar, .content, .home-indicator]`. Content is **solid**; Liquid Glass (`.glass`) goes only on the floating nav/control layer (tab bars, toolbars, sheets, control pills) — never on content, never nested.
 - **All glyphs are [Lucide](https://lucide.dev) icons**, inlined as SVG (24×24 viewBox, stroke 2, round caps/joins) — copy the path data from lucide.dev; no CDN, keep the file self-contained.
 - Restraint: flat fills, no gradients, no interior shadows, accent reserved for one number / one CTA / one progress signal per screen.
 
-**Board (`mockups.html`):** for each view + state, copy a `.frame` block, set `left/top`, fill `.content`, give it a stable `screen-<uid>` id (a random UUID-style hex handle, e.g. `screen-9f2ac3b1` — see board-rules) and label. Lay frames in flow order (left→right within a flow, new flow on a new row); draw `connect(fromId, toId, label)` arrows for the core flow.
+**Board (`mockups.html`):** for each view + state, copy a `.frame` block, set `left/top`, fill `.content`, give it a stable `screen-<uid>` id (a random UUID-style hex handle, e.g. `screen-9f2ac3b1` — see board-rules) and label. Lay frames in flow order (left→right within a flow, new flow on a new row), letting reading order and section headers carry the flow.
 
-**Prototype (`prototype.html`):** place ONE `.device` on the canvas (skip connectors/extra frames), stack the views inside its `.content` as `<div class="view" id="view-<name>">` with exactly one `active`; add `data-go="<name>"` to tappable affordances (the `go()` router swaps views — push slides in, a `.cover` view appears with no animation, per iOS fullScreenCover).
+**Prototype (`prototype.html`):** place ONE `.device` on the canvas (skip the extra frames), stack the views inside its `.content` as `<div class="view" id="view-<name>">` with exactly one `active`; add `data-go="<name>"` to tappable affordances (the `go()` router swaps views — push slides in, a `.cover` view appears with no animation, per iOS fullScreenCover).
 
 Save the file(s) in the working directory (or next to the input spec) unless the user names a path.
 
@@ -105,9 +105,9 @@ When the input is a screen-recording, the screens already exist — your job is 
 
 3. **Curate — include every distinct screen.** Read the contact sheet. A recording's screens often *look* alike but are different (e.g. "Build automation ONE" vs "TWO", a privacy explainer vs a permission prompt) — judge by **headline / purpose, not gestalt**, and **default to keep**. Drop only a frame that is the *identical screen in the identical state* (a pose/step recapture), and say why. Prove completeness with the extractor's `coverage_check.py`: every `manifest.csv` row must be consciously kept or dropped — open the long-duration unaccounted ones before dropping (a mislabel can hide a real miss).
 
-4. **Build the board from the real frames — don't re-code screens.** Each `.frame`'s `.screen` is just the screenshot: `<div class="screen"><img class="shot" src="<frame>"></div>` (the shell ships a `.shot` rule). The recording already carries its own status bar, Dynamic Island and home indicator, so **don't paint a status bar** and don't add `.content` / `.glass` / Lucide icons — those are for *designed* screens, not captured ones. Embed each frame as a **downscaled base64 JPEG** (≈780px wide, quality ~4) so the file stays self-contained. Otherwise it's a normal board (see `references/board-rules.md`): random hex `screen-<uid>`, a `.frame-label` (name + state you read off the screen) above and the centered `#uid` badge below, frames in flow order, `connect()` arrows along the flow.
+4. **Build the board from the real frames — don't re-code screens.** Each `.frame`'s `.screen` is just the screenshot: `<div class="screen"><img class="shot" src="<frame>"></div>` (the shell ships a `.shot` rule). The recording already carries its own status bar, Dynamic Island and home indicator, so **don't paint a status bar** and don't add `.content` / `.glass` / Lucide icons — those are for *designed* screens, not captured ones. Embed each frame as a **downscaled base64 JPEG** (≈780px wide, quality ~4) so the file stays self-contained. Otherwise it's a normal board (see `references/board-rules.md`): random hex `screen-<uid>`, a `.frame-label` (name + state you read off the screen) above and the centered `#uid` badge below, frames in flow order.
 
-5. **Keep a builder.** Writing a small script that does step 4 end-to-end (downscale → base64 → emit frames + connectors with hex uids from a curated list) is worth saving next to the output, so the board can be regenerated when frames or curation change.
+5. **Keep a builder.** Writing a small script that does step 4 end-to-end (downscale → base64 → emit frames with hex uids from a curated list) is worth saving next to the output, so the board can be regenerated when frames or curation change.
 
 Then **render and fix** (step 6) and **report** (step 7) — including which screens you dropped and why.
 
@@ -117,11 +117,11 @@ Read these only when you need them — they aren't free to pull into context.
 
 - `references/screen-plan.md` — how to go from any input to a designable screen plan (core job, tone, views, states, flows). Read in step 3. ~50 lines.
 - `references/spec-extraction.md` — when the input is a `UX.md` / PRD: a section→decision cheat sheet. Read when a spec is given. ~80 lines.
-- `references/board-rules.md` — board mode: board structure, painted status bar, states-as-frames, labels, flow layout, connectors, restraint, render pitfalls. Read before building a board. ~90 lines.
+- `references/board-rules.md` — board mode: board structure, painted status bar, states-as-frames, labels, flow layout, restraint, render pitfalls. Read before building a board. ~90 lines.
 - `references/prototype-rules.md` — prototype mode: the view router, push/cover transitions, 44pt hit targets, one honest flow. Read before building a prototype. ~80 lines.
-- `references/example-board.html` — a real board built with this shell: a few screens with multiple states and connectors. Open only for a concrete pattern (frame placement, device mock, connectors); the prototype reuses the same screen rendering, so it's the reference for both modes' look. ~350 lines.
+- `references/example-board.html` — a real board built with this shell: a few screens with multiple states. Open only for a concrete pattern (frame placement, device mock); the prototype reuses the same screen rendering, so it's the reference for both modes' look. ~350 lines.
 - `references/example-spec.md` — a sample `UX.md` / PRD input (Garrett planes). Read alongside `spec-extraction.md` to see how a spec phrase maps to a UI choice.
-- `assets/shell.html` — the single shell both outputs start from: canvas + pan/zoom, device mock, painted status bar, Liquid Glass, Lucide-icon HUD, the `.shot` rule for screenshot frames, and `connect()` / `go()` helpers. Start here.
+- `assets/shell.html` — the single shell both outputs start from: canvas + pan/zoom, device mock, painted status bar, Liquid Glass, Lucide-icon HUD, the `.shot` rule for screenshot frames, and the `go()` view router. Start here.
 - **`video-screen-extractor` skill** (separate skill, hard dependency for the video path) — extracts the settled screens from a recording (`extract_screens.py`) and proves curation completeness (`coverage_check.py`). The "Video input → screenshot board" path cannot run without it; if it's missing, stop and ask the user to enable it.
 
 ## What to avoid
@@ -132,6 +132,7 @@ Read these only when you need them — they aren't free to pull into context.
 - **Making board screens clickable**, or leaving prototype screens inert. The board's interactivity is canvas pan/zoom/fit; the prototype's is `data-go` taps.
 - **Collapsing states** (board) — its whole value is default / empty / error / success side by side.
 - **Emoji / gradients / left-border accent stripes / accent on every surface** — AI-design tells; keep the restraint.
+- **Nesting HTML comments.** HTML comments don't nest: the first `-->` closes the outer `<!--`, so a `<!-- … -->` inside another comment block leaks the rest into the DOM (stray markup, an unbalanced `</div>`, literal `=== -->` text) and breaks the layout. Never put `<!--`/`-->` inside another comment; use plain text or brackets `[ … ]` for inline notes instead.
 - **Inventing scope the input doesn't imply** — don't bolt on onboarding, settings, social, or monetization screens unless asked.
 - **Reading the example HTML by default** — they're large. Open only for a specific question the shell doesn't answer.
 - **For video input: asking board-vs-prototype (it's always a board), re-coding screens by hand instead of embedding the extracted frames, painting a status bar over a screenshot, or improvising an `ffmpeg` extraction when `video-screen-extractor` is unavailable — stop and ask for it instead.**

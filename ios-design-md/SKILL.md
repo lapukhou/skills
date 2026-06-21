@@ -81,6 +81,13 @@ the user explicitly names an older target (e.g. "must support iOS 17") does the
 reconcile in step 3 do real work. Don't pester the user to confirm the target
 when they didn't raise it — assume iOS 26 and state the assumption in the output.
 
+When the brief is a `UX.md` (from `concept-to-ux-spec`), also read its **System
+Integration** bullets: they state required capabilities tech-free ("system
+permission to observe usage of user-selected apps", "system-level shortcut").
+Map each to the iOS framework that provides it, check the framework's minimum OS
+against `minTarget`, and note the capability → framework mapping in the Overview
+prose so engineering inherits it.
+
 ### 3. Reconcile capabilities with the target  (D4)
 
 For every probed capability (across all families, not just glass), compare its
@@ -115,10 +122,24 @@ when the brand asks for more character (F1).
 
 Understand the brand/brief (a sentence, a screenshot, a brand doc — whatever the
 user gives). If the user has a `UX.md` from the `concept-to-ux-spec` skill, its
-**Surface** plane (Visual Tone, iOS Platform Conventions, Motion & Feedback) and
-the concept's Emotional Design Direction are a strong brief — they state intent
-*qualitatively* ("dark by default", "monochrome except an amber accent"); your job
-is to turn that intent into the normative token values it deliberately omits.
+**Surface** plane (Visual Tone, System Integration, Copy Voice, Motion & Feedback)
+and the concept's Emotional Design Direction are a strong brief. A UX.md is
+deliberately **platform-agnostic and qualitative** — its only platform assumption
+is "mobile": intent in tech-free terms ("dark by default", "a soft tap at gesture
+start"), motion as instant/fast/standard/slow tiers, system needs as abstract
+capabilities. This DESIGN.md is where the platform enters. Your job:
+
+- turn qualitative color/type intent into the normative token values the UX.md
+  deliberately omits;
+- map its motion tiers to concrete duration/easing tokens, and its feedback
+  moments ("soft tap", "firm pulse") to concrete haptic types;
+- reuse the UX.md's Capitalized Component Names verbatim in the `components`
+  block, so the concept → UX → DESIGN → code chain stays greppable;
+- honor explicit UX.md pins (e.g. "dark appearance required, no light theme at
+  MVP") or call out the deviation with rationale;
+- record provenance in the Overview prose — `Brief: UX.md (sha256-12: <hash>)`,
+  computed with `shasum -a 256 UX.md | cut -c1-12` — so staleness is detectable.
+
 Carry the step-4 stance into concrete values. Then emit the YAML
 front matter following the iOS mapping:
 

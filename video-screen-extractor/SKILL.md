@@ -50,8 +50,8 @@ Dependencies: `ffmpeg` + `ffprobe` on PATH, and `pip install Pillow imagehash`. 
 ### 2. Look at the contact sheet
 
 Read `<videoname>_screens/contactsheet.png`. Scan for two things:
-- **Artifacts** — any frame that's clearly mid-transition (two screens overlapping, a visible slide, a spinner). With default settings these should be gone; if you see them, the rest threshold is too loose (see tuning).
-- **Completeness** — does every screen you'd expect appear once? The `dur_sec` label helps you judge importance: a 3-second screen is load-bearing; a 0.3-second one may be a sub-state or a flash.
+- **Artifacts** — any frame that's clearly mid-transition (two screens overlapping, a visible slide, a spinner). With default settings these should be gone: high-motion frames never form a stable run, and near-blank frames (a sheet mid-present, a dark-over-dark fade) are rejected by the `--min-detail` guard and reported. If a transition still slips through, the rest threshold is too loose (see tuning).
+- **Completeness** — does every screen you'd expect appear once? The `dur_sec` label helps you judge importance: a 3-second screen is load-bearing; a 0.3-second one may be a sub-state or a flash. The same screen revisited later (back to home, reopened tab) is collapsed to one frame by the global-dedup pass, so a recurring screen shows up once, not N times.
 
 ### 3. Coverage check — the step that stops you missing screens
 
@@ -64,9 +64,11 @@ This is the habit that prevents the classic "you missed a screen" failure: **ove
 
 ### 4. Tune only if needed
 
-Defaults (12 fps, still 3.5, min-still 0.33s, dedup 12) are tuned for typical phone onboarding/walkthrough captures. If the result is off, change **one knob at a time** — the symptom→knob table is in `references/algorithm-and-tuning.md`. Quick intuition:
+Defaults (12 fps, still 3.5, min-still 0.33s, dedup 12, global-dedup 6, min-detail 6) are tuned for typical phone onboarding/walkthrough captures. If the result is off, change **one knob at a time** — the symptom→knob table is in `references/algorithm-and-tuning.md`. Quick intuition:
 - Transition frames slipping through → **lower `--still`**.
-- Same screen appearing 2–3× (e.g. an animated hero splits it) → **raise `--dedup`**.
+- A near-blank/dimmed transition frame slipped through → **raise `--min-detail`**; a real but very sparse screen got rejected → **lower `--min-detail`** (0 disables).
+- Same screen appearing 2–3× back-to-back (e.g. an animated hero splits it) → **raise `--dedup`**.
+- The same screen recurring at different points in the recording → **raise `--global-dedup`**; two distinct screens that share a template got merged → **lower `--global-dedup`** (0 disables).
 - Distinct screens collapsing into one → **lower `--dedup`**.
 - A briefly-shown screen missing → **lower `--min-still`** or use `--keep-brief`.
 

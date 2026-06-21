@@ -10,7 +10,7 @@ Transform a Use Case Map into a complete JTBD analysis in a single pass. The use
 1. **Phase 1 — Job Map**: decomposes that opportunity into the **jobs** users are trying to get done and the **measurable outcomes** they use to judge success, using the Outcome-Driven Innovation (ODI) framework.
 2. **Phase 2 — Opportunity Scoring**: scores every desired outcome (importance × satisfaction) against current alternatives to reveal exactly **where to focus** — the underserved white space, the table stakes, the overserved fat.
 
-It turns one fuzzy problem into 50–100 precise, measurable points of intervention, then ranks them.
+It turns one fuzzy problem into 40–80 precise, measurable points of intervention, then ranks them.
 
 ## What this produces
 
@@ -108,8 +108,8 @@ For each job map step, generate desired outcome statements — the metrics users
 - "Be able to set a timer" — this is a feature, not an outcome
 
 **Rules:**
-- Generate 5-15 desired outcomes per job map step
-- Total across all steps: aim for 50-100 outcomes
+- Generate 3-10 desired outcomes per job map step — density proportional to the step's complexity for this job, not a uniform quota. Padding a thin step to hit a number produces redundant outcomes, which the checklist forbids.
+- Total across all steps: aim for 40-80 outcomes
 - Each outcome must be measurable, controllable, actionable, solution-free, and stable over time
 - Each outcome must be specific to the persona and context in the use case
 - Outcomes must be mutually exclusive (no two say the same thing in different words)
@@ -188,10 +188,14 @@ Produce a `job-map.md` file in a folder alongside the source use case.
 ---
 id: "<same id as the source use case>"
 source_use_case: "<path to source use-case.md>"
+source_hashes:
+  use-case.md: "<sha256-12>"
 core_job: "<the core functional job statement from Step 1>"
 title: "JTBD Job Map — <use case title>"
 tags: [job-map, jtbd]
 ---
+
+Compute each hash with `shasum -a 256 <file> | cut -c1-12`. Downstream tools compare these hashes to detect stale artifacts.
 ```
 
 **Document structure:**
@@ -342,6 +346,12 @@ This is less precise than a real survey but radically better than unstructured i
 
 **Critical rule:** Always document the reasoning behind each score. A score without reasoning is a guess. A score with reasoning is a hypothesis that can be validated.
 
+### Step 0 (optional): Market reality check
+
+**Off by default.** Run this step only when the user explicitly asks to ground the scoring in market data (e.g., "with market check", "validate the alternatives against real apps", "--market-check"). Never run it unprompted inside the pp-discovery pipeline.
+
+When requested: use the `app-intelligence` skill (Appfigures Explorer) to scan the real competitive landscape for this job — the top apps in the relevant category/keywords, their traction, and what capabilities they actually ship. Use the findings to (a) extend or correct the use case's Alternatives list before building the capability matrix, and (b) calibrate Satisfaction scores against what shipping products actually deliver rather than what the use case author remembered. Cite what was scanned in the `Confidence & Limitations` section and raise the stated confidence level accordingly. If the scan fails or the skill is unavailable, say so and fall back to the standard expert-surrogate approach.
+
 ### Step 1: Build the Alternative Capability Matrix
 
 Before scoring any outcomes, create a structured understanding of what current alternatives can and cannot do.
@@ -370,7 +380,7 @@ Score each cell 0 (not addressed), 1 (partially addressed), or 2 (well addressed
 
 ### Step 2: Score Each Desired Outcome
 
-For every desired outcome in the job map, assign Importance (1-10) and Satisfaction (1-10) scores.
+For every desired outcome in the job map, assign Importance (1-10) and Satisfaction (1-10) scores. **This includes the consumption chain outcomes (CONS-*)** — they are scored with the same algorithm and appear in their own section of the output. Consumption chain gaps (e.g., nothing helps users evaluate or onboard) are real opportunities that feed directly into concept and onboarding design downstream.
 
 **Importance scoring guide:**
 
@@ -468,6 +478,9 @@ Produce an `opportunity-scores.md` file in the same folder as the job map.
 id: "<same id as the source use case>"
 source_use_case: "<path to use-case.md>"
 source_job_map: "<path to job-map.md>"
+source_hashes:
+  use-case.md: "<sha256-12>"
+  job-map.md: "<sha256-12>"
 core_job: "<core functional job from the job map>"
 title: "Opportunity Scores — <use case title>"
 tags: [opportunity-scores, odi]
@@ -520,6 +533,13 @@ tags: [opportunity-scores, odi]
 
 ### 8. Conclude
 [repeat pattern]
+
+### Consumption Chain
+
+| ID | Desired Outcome | Imp | Sat | Score | Zone | Reasoning |
+|----|----------------|-----|-----|-------|------|-----------|
+| CONS-01 | [outcome] | [1-10] | [1-10] | [calc] | [zone] | [1-2 sentences] |
+| ... | ... | ... | ... | ... | ... | ... |
 
 ## Opportunity Landscape
 
@@ -583,6 +603,7 @@ tags: [opportunity-scores, odi]
 | 6. Monitor | [n] | [n] | [n] | [high/medium/low] |
 | 7. Modify | [n] | [n] | [n] | [high/medium/low] |
 | 8. Conclude | [n] | [n] | [n] | [high/medium/low] |
+| Consumption Chain | [n] | [n] | [n] | [high/medium/low] |
 
 ## Growth Strategy Recommendation
 
@@ -625,11 +646,11 @@ Before finalizing, verify both artifacts:
 - [ ] Emotional/social jobs are separated from functional outcomes
 - [ ] Every emotional and social job has a Core Drive mapping
 - [ ] All IDs are sequential and unique
-- [ ] Total desired outcomes are in the 50-100 range
+- [ ] Total desired outcomes are in the 40-80 range
 - [ ] Consumption chain covers all 8 lifecycle stages
 
 **Opportunity Scores (`opportunity-scores.md`):**
-- [ ] Every desired outcome from the job map has been scored (none skipped)
+- [ ] Every desired outcome from the job map has been scored, including the consumption chain (CONS-*) outcomes — none skipped
 - [ ] Every score has documented reasoning (no naked numbers)
 - [ ] Importance distribution is realistic (not >30% at 9-10)
 - [ ] Satisfaction scores reference specific alternatives

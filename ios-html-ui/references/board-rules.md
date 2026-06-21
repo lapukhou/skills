@@ -4,12 +4,12 @@ Non-negotiable rules for the **board** output. These are what separate "a real d
 
 ## The board, not the device, is the page
 
-The whole viewport is an infinite dark canvas (a Figma/Sketch board). The iPhone screens are static **mockups** placed on it. There is no `#app`, no `env(safe-area-inset-*)`, no full-bleed. Start from `assets/shell.html`, which has the board, pan/zoom, the device mock, and the connector helper baked in.
+The whole viewport is an infinite dark canvas (a Figma/Sketch board). The iPhone screens are static **mockups** placed on it. There is no `#app`, no `env(safe-area-inset-*)`, no full-bleed. Start from `assets/shell.html`, which has the board, pan/zoom, and the device mock baked in.
 
 - `#viewport` is the fixed window; `#canvas` is the transformable plane (pan + zoom).
 - Every screen is a `.frame` (absolute `left`/`top` on the board) → `.frame-label` + `.device` → `.screen`.
 - The board has a faint dotted grid and a neutral `--board` background, independent of the app palette.
-- **Canvas theme:** the board chrome ships **dark** and flips to **light** via the HUD theme button (sun-moon) or the `T` key — this recolors only the background, grid, labels, connectors and HUD, never the device screens (the bezel stays black). To open a board light by default, add class `canvas-light` to `<body>`.
+- **Canvas theme:** the board chrome ships **dark** and flips to **light** via the HUD theme button (sun-moon) or the `T` key — this recolors only the background, grid, labels and HUD, never the device screens (the bezel stays black). To open a board light by default, add class `canvas-light` to `<body>`.
 
 ## Paint the status bar — DO draw chrome
 
@@ -43,29 +43,15 @@ This is what makes the board *addressable* — so the user can point at one mock
 - The frame's DOM id is `screen-<uid>` (e.g. `id="screen-9f2ac3b1"`).
 - A `.frame-uid` handle shows the same `<uid>` (rendered as `#9f2ac3b1`, **borderless**) next to a **copy button** (Lucide `copy` icon). Clicking it puts **`Screen ID: <uid>`** on the clipboard and animates the icon to a **green Lucide `check`** for confirmation. The handle is a **direct child of `.frame`, placed after `.device`**, so it sits **centered beneath the device** — separate from the `.frame-label` (id + name + state), which stays above the device. Markup: `.frame-uid > .uid-text + button.uid-copy`.
 
-Make `<uid>` a **random, UUID-style hex handle** — 8 lowercase hex characters, like a truncated UUID (`9f2ac3b1`, `4e1afa07`, `b73c0d12`). It carries no meaning on purpose: a frame's human-readable identity lives in its `.frame-label` (name + state), so the badge stays a stable, opaque handle even when you rename the view or change its state. Generate the hex arbitrarily (any 8 chars from `0-9a-f`); just keep it **unique across the whole file** and **stable for the life of the board** — once assigned, never change it, or the user's saved references break. Because `connect()` (and any later edit) refers to the same `screen-<uid>` string, generate each id **once** and reuse that exact string verbatim — there is one canonical id per frame, no parallel naming scheme. When the user asks to edit a screen by id, grep the file for `screen-<uid>` and edit only that frame block.
+Make `<uid>` a **random, UUID-style hex handle** — 8 lowercase hex characters, like a truncated UUID (`9f2ac3b1`, `4e1afa07`, `b73c0d12`). It carries no meaning on purpose: a frame's human-readable identity lives in its `.frame-label` (name + state), so the badge stays a stable, opaque handle even when you rename the view or change its state. Generate the hex arbitrarily (any 8 chars from `0-9a-f`); just keep it **unique across the whole file** and **stable for the life of the board** — once assigned, never change it, or the user's saved references break. Because any later edit refers to the same `screen-<uid>` string, generate each id **once** and reuse that exact string verbatim — there is one canonical id per frame, no parallel naming scheme. When the user asks to edit a screen by id, grep the file for `screen-<uid>` and edit only that frame block.
 
 ## Layout: read like a flow
 
-Arrange frames left-to-right / top-to-bottom in the order a user moves through them (your plan's core flow), not in a dense uniform grid. Group screens of one flow on a row; start a new flow on a new row. Generous gutters (≈140px horizontal between frames, ≈220px between flow rows) so labels and connectors breathe. Add `.section-label` headers above each flow group when there's more than one flow — place them ~150px **above** the row's frames and keep the sub to one short line, or the wrapping sub collides with the frame labels beneath it (the shell caps `.section-label` width to make the wrap predictable).
-
-## Flow connectors
-
-Use the shell's `connect(fromId, toId, label)` to draw an arrow between frames along your plan's core flow. Connectors render behind the frames so they never cover content.
-
-**Which arrows.** Only connect transitions that *exist* in the flow, and keep it sparse — a few load-bearing arrows beat a spaghetti graph. `connect()` draws right-edge → left-edge, so wire left-to-right neighbours within a flow row and let reading order + the section header carry the jump between rows, rather than a backward-curving arrow.
-
-**Which labels — and how to write them.** A label names the *trigger*: how the user gets from A to B. Three rules keep labels load-bearing instead of noisy:
-
-- **Label the exception, not the rule.** Almost every step in a linear flow advances by tapping the screen's one primary button — so a label that just says `tap` / `next` is noise repeated on every arrow. Leave those **blank**. Only label a trigger that *differs* from the default CTA tap: a **drag/swipe**, a **tab-bar switch**, a **system dialog**, a **long-press / gesture**.
-- **Disambiguate branches.** When one screen has more than one outgoing arrow, label each so it's clear which action leads where (e.g. `tap Arm` vs `oath sealed`). With a single linear next-step there's nothing to disambiguate — leave it blank.
-- **Name the object, not just the verb.** `drag tier`, `Allow access`, `Analytics tab` — not a bare `drag` / `allow` / `tab`, which leaves "what?" unanswered. The object is what makes the label informative. And a **continuous gesture spread across several state-frames** (e.g. one slider drag stepping through tier states) is labelled **once** on its first edge, not repeated on every step.
-
-Net effect: most arrows carry no label; the few that do read as `<verb> <object>` and flag the genuinely non-obvious moves.
+Arrange frames left-to-right / top-to-bottom in the order a user moves through them (your plan's core flow), not in a dense uniform grid. Group screens of one flow on a row; start a new flow on a new row. Generous gutters (≈140px horizontal between frames, ≈220px between flow rows) so labels and frames breathe. Add `.section-label` headers above each flow group when there's more than one flow — place them ~150px **above** the row's frames and keep the sub to one short line, or the wrapping sub collides with the frame labels beneath it (the shell caps `.section-label` width to make the wrap predictable).
 
 ## Single accent color, used sparingly
 
-Same restraint as the prototype output. Your plan's visual tone names what the accent is reserved for — obey it. Per screen: roughly one primary number/identifier, one primary CTA, one commitment-relevant indicator in the accent; everything else neutral. A board where every screen splashes the accent looks generic; reserved accent looks designed. The accent styles screen content only — never the board chrome, labels, or connectors.
+Same restraint as the prototype output. Your plan's visual tone names what the accent is reserved for — obey it. Per screen: roughly one primary number/identifier, one primary CTA, one commitment-relevant indicator in the accent; everything else neutral. A board where every screen splashes the accent looks generic; reserved accent looks designed. The accent styles screen content only — never the board chrome or labels.
 
 ## Liquid Glass is the default material — on the nav layer only
 
@@ -101,6 +87,6 @@ Valid markup routinely renders wrong. After you render the board (SKILL step 6),
 ## File shape
 
 - Single `.html` file. No CDN, no build step, no external images (inline SVG data URLs only).
-- Self-contained `<style>` and `<script>`. The only script is the board's pan/zoom/connect helpers.
+- Self-contained `<style>` and `<script>`. The only script is the board's pan/zoom helpers.
 - Saved as `mockups.html` in the working directory (or a path the user names).
 - Typical size: 700–1500 lines for 6–12 screen frames (more frames than the prototype, because states multiply).

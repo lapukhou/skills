@@ -1,11 +1,13 @@
 ---
 name: concept-to-ux-spec
-description: Writes a terse, spec-style iOS MVP UX spec from a product concept.md (or CONCEPT.md) file, organized around Jesse James Garrett's Elements of User Experience planes (Scope, Structure, Skeleton, Surface). Output is saved as UX.md as a sibling to the input concept. Use whenever the user asks to write a UX spec, PRD, product requirements doc, MVP spec, iOS product spec, or turn a concept into a build-ready spec — even phrases like "spec this out", "draft a PRD for X", "turn this concept.md into a spec", or "write an iOS MVP spec from this". Covers core mechanics, core flows, core views, core view states, information architecture, and UX. Explicitly excludes technical requirements, onboarding flows, monetization, metrics, user acquisition, and marketing.
+description: Writes a terse, spec-style, platform-agnostic mobile MVP UX spec from a product concept.md (or CONCEPT.md) file, organized around Jesse James Garrett's Elements of User Experience planes (Scope, Structure, Skeleton, Surface). The spec names NO technologies or platform APIs — its only platform assumption is "mobile"; platform specifics (OS, APIs, icon libraries, haptic types) enter downstream in DESIGN.md via the ios-design-md skill. Output is saved as UX.md as a sibling to the input concept. Use whenever the user asks to write a UX spec, PRD, product requirements doc, MVP spec, mobile or iOS product spec, or turn a concept into a build-ready spec — even phrases like "spec this out", "draft a PRD for X", "turn this concept.md into a spec", or "write an iOS MVP spec from this" (the output will still be platform-agnostic). Covers core mechanics, core flows, core views, core view states, information architecture, and UX. Explicitly excludes technical requirements, platform/API choices, onboarding flows, monetization, metrics, user acquisition, and marketing.
 ---
 
 # Concept → UX Spec
 
-Translate a product concept document into a terse, build-ready iOS MVP UX spec. The spec is for designers and engineers scoping the first shippable version — it answers *what the app does and how it's laid out*, not *how it's built, sold, or promoted*. It deliberately omits the business document around the product (metrics, monetization, acquisition) and specifies the steady-state user experience itself.
+Translate a product concept document into a terse, build-ready mobile MVP UX spec. The spec is for designers and engineers scoping the first shippable version — it answers *what the app does and how it's laid out*, not *how it's built, sold, or promoted*. It deliberately omits the business document around the product (metrics, monetization, acquisition) and specifies the steady-state user experience itself.
+
+The spec is **platform-agnostic**: the only platform assumption is "mobile". It never names an OS, API, framework, icon library, or haptic type — platform choices are made downstream in `DESIGN.md`. System-level needs are stated as abstract capabilities; system features by their generic names (do-not-disturb, system text scaling, screen reader).
 
 ## Framing: Garrett's planes
 
@@ -25,6 +27,8 @@ A concept.md file — path provided by the user. Typical sections include: Pitch
 
 Read the concept.md in full before writing anything. If a load-bearing input is genuinely missing (no mechanics at all, no screens described), ask the user before proceeding rather than inventing content.
 
+**Unattended mode** (running as a pipeline subagent or otherwise without a user to ask): never ask. Make the most reasonable assumption, prefix it with `Assumption:` where it lands in the spec, and list anything genuinely unresolvable under `Open Questions`. Only abort if the input file itself is missing or empty.
+
 ## Output
 
 A single file: `UX.md`, written as a sibling to the input concept.md. No other files, no directories.
@@ -33,13 +37,15 @@ If the user provides an explicit output path (e.g., during testing), respect it.
 
 ## Next step (downstream): the design system
 
-The natural next step after `UX.md` is the `ios-design-md` skill, which produces a `DESIGN.md` (normative design tokens — colors, typography, spacing, dark mode, motion, haptics). Feed it this spec's **Surface** plane (Visual Tone, iOS Platform Conventions, Copy Voice, Motion & Feedback) plus the concept's Emotional Design Direction as the brand/brief input.
+The natural next step after `UX.md` is the `ios-design-md` skill, which produces a `DESIGN.md` (normative design tokens — colors, typography, spacing, dark mode, motion, haptics). Feed it this spec's **Surface** plane (Visual Tone, System Integration, Copy Voice, Motion & Feedback) plus the concept's Emotional Design Direction as the brand/brief input.
 
-Mind the altitude boundary, and do not cross it:
-- **`UX.md` (this skill)** states visual intent *qualitatively* — "dark by default", "monochrome except the amber drift signal", "`.soft` haptic on the off-ramp". No hex codes, no point sizes, no type scales.
-- **`DESIGN.md` (`ios-design-md`)** turns that intent into *normative token values*. It owns the concrete numbers.
+The boundary between the two artifacts is two-fold. Do not cross it:
+- **Qualitative vs normative**: `UX.md` states visual intent *qualitatively* — "dark by default", "monochrome except the amber drift signal", "a soft tap on the off-ramp", motion as instant/fast/standard/slow tiers. No hex codes, no point sizes, no type scales, no transition durations. `DESIGN.md` turns that intent into *normative token values* — it owns the concrete numbers.
+- **Tech-free vs platform-specific**: `UX.md` assumes only "mobile" and names no OS, API, framework, icon library, or haptic type. `DESIGN.md` is where the platform enters — it maps the spec's abstract capabilities, feedback moments, and motion tiers onto concrete platform APIs and values.
 
-Keep Surface qualitative so the two artifacts stay complementary rather than contradictory. `ios-design-md` is a per-product design system (run once for the chosen concept), not a per-screen or per-concept artifact.
+One exception on numbers: a duration that IS the mechanic (a breath cadence, a long-press threshold) belongs in `UX.md`; a duration that styles a transition belongs in `DESIGN.md`.
+
+Keep Surface qualitative and tech-free so the two artifacts stay complementary rather than contradictory. `ios-design-md` is a per-product design system (run once for the chosen concept), not a per-screen or per-concept artifact.
 
 ## Scope boundaries
 
@@ -50,10 +56,11 @@ Include:
 - Information architecture — navigation map, hierarchy, content model
 - Interaction rules and system responses
 - Visual / aesthetic tone (qualitative, not pixel-level)
-- iOS platform conventions that the mechanics depend on (SF Symbols, haptics, system gestures, Dark Mode, Focus, Screen Time / DeviceActivity, App Intents, etc.)
+- System capability preconditions, stated abstractly and tech-free (e.g., "requires system permission to observe usage of user-selected apps", "respects do-not-disturb", "screen reader announces X") — never named platform APIs or frameworks
 
 Exclude — even if heavily present in the concept.md:
 - **Technical requirements**: no APIs, data schemas, architecture, performance targets, device matrix, build configuration.
+- **Platform technologies**: no OS names beyond "mobile", no platform APIs, frameworks, icon libraries, named haptic types, or OS version numbers. Platform specifics enter downstream in `DESIGN.md`. If the concept names a platform API, translate it into the abstract capability it provides.
 - **Onboarding**: no first-run tutorial section. Permission grants appear only as preconditions inside the relevant flow, never as their own screen spec.
 - **Monetization**: no pricing, no paywalls, no free/paid boundary, no tier names.
 - **Metrics / KPIs**: no success measures, no analytics events, no north-star.
@@ -81,8 +88,9 @@ This is a spec. It is read by designers and engineers under time pressure, not b
 - Every bullet is one concrete assertion. Avoid "might", "could consider", "potentially", "we should think about".
 - No marketing language: avoid *delightful, magical, seamless, beautiful, intuitive, elegant, effortless*. If a word would feel at home in an App Store listing, it does not belong here.
 - **Named components.** Every button, bar, card, sheet, gesture gets a Capitalized Noun (`Drift Meter`, `Off-Ramp Gesture`, `Replay Timeline`). Reuse names identically across sections so a reader can grep the doc.
-- **iOS platform defaults.** Do not respec what iOS gives you for free. Write "standard share sheet" or "system Date Picker", not a custom equivalent.
-- **One voice per section type.** Functional feature specs use imperative / present tense ("Drift Meter is visible whenever a monitored app is foregrounded post-bedtime"). Flow steps use arrow-notation ("User long-presses screen edge → feed audio fades to 0 over 400ms → Off-Ramp view pushes"). View component lists use noun phrases.
+- **System defaults.** Do not respec what a mobile platform gives you for free. Write "standard system share sheet" or "system date picker", not a custom equivalent — and never the platform component or API name.
+- **Timing numbers belong to mechanics only.** A duration may appear when it IS the mechanic (a 4s/6s breath cadence, a 10s long-press-to-dismiss, a friction schedule). Stylistic transition timing (fades, slides, crossfades) is stated as a tier — instant / fast / standard / slow — and gets its concrete values in `DESIGN.md`.
+- **One voice per section type.** Functional feature specs use imperative / present tense ("Drift Meter is visible whenever a monitored app is foregrounded post-bedtime"). Flow steps use arrow-notation ("User long-presses screen edge → feed audio fades out → Off-Ramp view pushes"). View component lists use noun phrases.
 - **Reference the concept for justification, not the spec.** The concept explains *why*; the UX spec explains *what it does and how it behaves*. If a line in the spec starts with "because users…", delete it.
 - **Every view enumerates its states.** At minimum: default, loading (if async data), empty (if data-dependent), error, permission-denied (if permission-gated). Add concept-specific states where the mechanics imply them (e.g., "past bedtime but no monitored app open", "bedtime not yet configured").
 - **Every flow is a numbered step list with arrow notation.** If a flow branches, nest the branches with letters (`3a`, `3b`). End every flow with an explicit terminal state.
@@ -110,3 +118,5 @@ Before declaring the UX spec done, verify:
 - [ ] Out of Scope contains the functional exclusions from the concept's "What This Concept Does NOT Do"
 - [ ] No TODO / TBD / placeholder text, no em-dashed hedges like "— though this could change"
 - [ ] No marketing adjectives (*delightful, magical, seamless*)
+- [ ] No technology names anywhere: grep the spec for OS names (iOS, Android), framework/API names, icon-library names, haptic type identifiers, and OS version numbers — the only platform word allowed is "mobile". System needs are stated as abstract capabilities
+- [ ] No concrete transition durations in Surface — stylistic motion uses the instant/fast/standard/slow tiers; only mechanic timings carry numbers

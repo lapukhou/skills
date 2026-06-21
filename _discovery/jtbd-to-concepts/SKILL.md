@@ -1,16 +1,21 @@
 ---
 name: jtbd-to-concepts
-description: "Generates 2-3 mobile app product concept briefs from an EXISTING set of prioritized ODI opportunity scores — each brief traces back to the underserved outcomes and includes a core loop and screen-level descriptions. This is the concept-generation stage of the JTBD flow (after use-case-to-jtbd): input is opportunity-scores.md, output is concept briefs. Use when the user has scored opportunities or underserved outcomes and wants to turn them into concrete app concepts grounded in that JTBD data — e.g. 'generate concepts from opportunity-scores.md', 'turn these underserved outcomes into product concepts', 'concept briefs with outcome traceability', 'ideate app solutions from the opportunity landscape'. Triggers on 'app concept', 'concept brief', 'product concept from outcomes', 'ideate from the opportunity scores'. Do NOT use this when there are no opportunity scores yet: decomposing and scoring a use case (job map + opportunity scores) is the use-case-to-jtbd skill, and running the full discovery pipeline end-to-end is pp-discovery. For a raw, un-analyzed app idea (persona / alternative / problem) use use-case; for writing a UX spec use concept-to-ux-spec."
+description: "Generates mobile app product concepts from an EXISTING set of prioritized ODI opportunity scores in two phases — first 2-3 short concept SKETCHES with a comparison and recommendation (written to DECISION.md), then ONE full concept brief (CONCEPT.md) for the selected winner, traced back to the underserved outcomes with a core loop and screen-level descriptions. This is the concept-generation stage of the JTBD flow (after use-case-to-jtbd): input is opportunity-scores.md, output is DECISION.md + the winner's CONCEPT.md. Use when the user has scored opportunities or underserved outcomes and wants to turn them into concrete app concepts grounded in that JTBD data — e.g. 'generate concepts from opportunity-scores.md', 'turn these underserved outcomes into product concepts', 'concept briefs with outcome traceability', 'ideate app solutions from the opportunity landscape', 'expand sketch 2 into a full concept'. Triggers on 'app concept', 'concept sketch', 'concept brief', 'product concept from outcomes', 'ideate from the opportunity scores', 'expand sketch'. Do NOT use this when there are no opportunity scores yet: decomposing and scoring a use case (job map + opportunity scores) is the use-case-to-jtbd skill, and running the full discovery pipeline end-to-end is pp-discovery. For a raw, un-analyzed app idea (persona / alternative / problem) use use-case; for writing a UX spec use concept-to-ux-spec."
 ---
 
 # Mobile App Concept Generator
 
-Generate mobile app product concepts grounded in prioritized ODI opportunity data. This skill takes underserved outcome clusters and transforms them into concrete product concepts — each traceable back to the specific unmet needs it addresses. The output is not feature speculation but structured solution design with measurable links to the opportunity landscape.
+Generate mobile app product concepts grounded in prioritized ODI opportunity data, in two phases:
+
+1. **Sketch phase** — 2-3 short concept sketches representing different strategic bets, plus a comparison and a recommendation. All of this goes into one decision-memo artifact: `DECISION.md`.
+2. **Expansion phase** — the selected winner (and only the winner) is expanded into a full concept brief: `CONCEPT.md` in its own folder.
+
+This keeps the divergent exploration cheap (sketches) and spends the full effort (screens, retention audit) only on the concept that will actually move forward. Non-winning sketches stay in `DECISION.md` and can be expanded later on request.
 
 ## Position in the Pipeline
 
 ```
-Use Case → Job Map → Opportunity Scores → **App Concepts** (this skill)
+Use Case → Job Map → Opportunity Scores → **Concept Sketches → Winner Concept** (this skill) → UX Spec
 ```
 
 This is the creative leap — moving from "what's unmet" to "what could we build." The preceding skills ensured rigor in problem definition and prioritization. This skill channels that rigor into solution design so that every concept is justified by outcome data, not wishful thinking.
@@ -21,16 +26,27 @@ Every feature, screen, and interaction in a concept must trace back to one or mo
 
 This is **not** traditional brainstorming. The constraint is the value:
 - Traditional: "What cool features could this app have?" → divergent, ungrounded
-- Outcome-traced: "What mechanism could minimize the time it takes to transition from screen activity to sleep readiness?" → convergent, grounded
+- Outcome-traced: "What mechanism could minimize the time it takes to [top underserved outcome]?" → convergent, grounded
 
 ## Input
 
 Three documents:
-1. **opportunity-scores.md** — output of the Opportunity Scorer skill (scored outcomes, clusters, growth strategy recommendation, opportunity brief)
-2. **job-map.md** — output of the Job Map Generator skill (core job, job map steps, related jobs, emotional/social jobs)
+1. **opportunity-scores.md** — output of the use-case-to-jtbd skill (scored outcomes, clusters, growth strategy recommendation, opportunity brief)
+2. **job-map.md** — output of the use-case-to-jtbd skill (core job, job map steps, related jobs, emotional/social jobs)
 3. **use-case.md** — the original Use Case Map (Problem, Persona, Alternatives, Why, Frequency, Strategic Notes)
 
 Read all three files completely before starting.
+
+## Modes
+
+- **Interactive (default)**: after writing the sketches, comparison, and recommendation, pause and ask the user which sketch to expand (present the options with the recommendation marked). Expand the chosen one.
+- **Unattended** (running inside pp-discovery, as a subagent, or when the user said to run without confirmation): never ask. Auto-select the recommended sketch, record in `DECISION.md` that the selection was automatic, and proceed to expansion.
+
+In both modes, never ask the user clarifying questions mid-analysis — make the most reasonable assumption and record it in the relevant section.
+
+## Concept count
+
+Default: 2-3 sketches (3 when the opportunity landscape has 3+ distinct clusters, otherwise 2). If the user asks for a specific number (e.g., "give me 4 concepts", "just one concept"), honor it. With "just one concept", still write `DECISION.md` (one sketch, no comparison table, a short rationale instead) so downstream artifacts have a stable parent.
 
 ## Language
 
@@ -50,6 +66,7 @@ From the three source documents, compile:
 6. **Related jobs** — from job-map.md, adjacent jobs that could expand scope
 7. **Persona constraints** — from use-case.md, practical constraints on the solution (device usage patterns, time windows, competing apps, motivation triggers)
 8. **Anti-patterns from alternatives** — from use-case.md, what existing alternatives get wrong (the product must avoid these failure modes)
+9. **Frequency** — from use-case.md, how often the job occurs. This determines the core loop model (see Step 5).
 
 ### Step 2: Generate Solution Mechanisms
 
@@ -66,64 +83,80 @@ Outcome coverage: [N of M outcomes in the cluster]
 **Rules for generating mechanisms:**
 - Each mechanism must address at least 2 outcomes from the cluster
 - Describe in behavioral terms (what happens), not technical terms (how it's built)
-- Consider the persona's constraints — a mechanism that requires high activation energy at bedtime will fail
-- Check against alternative anti-patterns — if willpower-based approaches fail for this persona, a mechanism that relies on willpower is not a mechanism
+- Consider the persona's constraints — a mechanism that demands high activation energy at the persona's moment of use will fail (e.g., anything effortful at bedtime for a wind-down persona, anything requiring two hands mid-workout)
+- Check against alternative anti-patterns — if the use case shows that willpower-based approaches fail for this persona, a mechanism that relies on willpower is not a mechanism
 - Prefer mechanisms that create positive feedback loops over one-time interventions
 - Consider how the mechanism interacts with the phone's existing capabilities (notifications, screen state, sensors, system APIs)
 
-### Step 3: Assemble Product Concepts
+### Step 3: Sketch the Concepts
 
-Combine mechanisms into 2-3 distinct product concepts. Each concept is a coherent app vision with a clear strategic positioning.
+Combine mechanisms into 2-3 distinct **concept sketches**. Each sketch is a compact (~25-35 line) summary of a coherent app vision — enough to compare and choose, not a full brief.
 
 **How to differentiate concepts:**
 
-The concepts should represent meaningfully different strategic bets, not minor variations. Differentiate along one or more of these axes:
+The sketches should represent meaningfully different strategic bets, not minor variations. Differentiate along one or more of these axes:
 
 | Axis | Example variation |
 |------|-------------------|
 | **Strategy** | Concept A = differentiated (premium, full-featured); Concept B = disruptive (free, focused) |
 | **Job scope** | Concept A = core job only; Concept B = core job + 2-3 related jobs (platform play) |
 | **Intervention model** | Concept A = proactive (app initiates); Concept B = reactive (user initiates) |
-| **Behavioral approach** | Concept A = friction-based (makes bad behavior harder); Concept B = reward-based (makes good behavior more appealing) |
+| **Behavioral approach** | Concept A = friction-based (makes the undesired default harder); Concept B = reward-based (makes the desired behavior more appealing) |
 | **Depth vs breadth** | Concept A = deep on one cluster; Concept B = moderate across multiple clusters |
 
-**For each concept, define:**
+**Each sketch contains (and nothing more):**
 
-1. **Concept name** — a working title (not a brand name, not a pun — a descriptive label)
-2. **One-sentence pitch** — what this app does, for whom, and why it's different from alternatives
-3. **Strategic positioning** — which growth strategy it embodies and why
-4. **Outcome coverage map** — which underserved outcomes it addresses (by ID), which table stakes it matches, which overserved outcomes it skips
-5. **Core mechanisms** — the 2-4 mechanisms from Step 2 that form this concept's backbone
-6. **Core loop** — the repeating behavioral cycle that drives daily/regular use
-7. **Key screens** — 5-8 screen descriptions that represent the essential user experience
-8. **Emotional design direction** — how the app should feel, informed by emotional/social jobs
-9. **What this concept deliberately does NOT do** — anti-scope, grounded in overserved outcomes and anti-use-cases from the use case
+1. **Name** — a working title (descriptive label, not a brand name or pun)
+2. **Pitch** — one sentence: what it does, for whom, why it's different from alternatives
+3. **Strategy** — which growth strategy it embodies, one line of why
+4. **Clusters & key outcomes** — which clusters it targets, with the 5-8 highest-scoring outcome IDs it addresses
+5. **Core mechanisms** — 2-4 mechanism names from Step 2 (one line each, referencing the Solution Mechanisms section)
+6. **Core loop (compact)** — the loop in 4 arrow-separated phrases (full mapping happens only for the winner)
+7. **Differentiation** — which axis separates it from the other sketches, one line
+8. **Key risks** — the 1-2 dominant risks (adoption / retention / execution / market), one line each
 
-### Step 4: Define Core Loop for Each Concept
+### Step 4: Compare and Recommend
 
-The core loop is the repeating behavioral cycle that creates habit and retention. For a nightly-use app, this is especially critical.
+Write a single comparison table plus a recommendation. Keep it tight — this is a decision memo, not a report.
 
-**Core loop structure:**
-```
-Trigger → Action → Variable Reward → Investment
-```
+**Comparison table columns:** Strategy | Clusters covered (n of N) | Underserved outcomes addressed (n of total) | Table stakes covered | Dominant risk | Frequency fit.
 
-- **Trigger**: What prompts the user to engage? (External: notification, time-based; Internal: feeling, routine)
-- **Action**: What is the simplest behavior the user performs?
-- **Variable Reward**: What does the user get that's satisfying and somewhat unpredictable?
-- **Investment**: What does the user put in that makes the next cycle more valuable?
+**Recommendation:** name the sketch to pursue first and justify it in 3-5 sentences, referencing outcome coverage, risk profile, fit with the recommended growth strategy, and persona constraints. If a sensible sequence exists ("start with A, evolve toward B"), state it in one sentence.
 
-**Rules:**
-- The trigger must fit the persona's context (e.g., bedtime trigger = time + location + phone-in-hand)
-- The action must be lower-friction than the competing behavior (scrolling)
-- The reward must address an emotional job from the job map
-- The investment should create personalization or social commitment that raises switching cost
+Write `DECISION.md` now (see Output Format) — sketches, comparison, recommendation, with the Decision section still pending.
 
-Map the core loop to specific desired outcomes — which outcomes does each phase of the loop serve?
+### Step 5: Select the Winner
 
-### Step 5: Describe Key Screens
+- **Interactive mode**: ask the user which sketch to expand, presenting each sketch's name + pitch and marking the recommended one. Honor their choice.
+- **Unattended mode**: select the recommended sketch automatically.
 
-For each concept, describe 5-8 key screens that represent the essential user journey.
+Record the result in the `Decision` section of `DECISION.md`: which concept, and whether it was selected by the user or auto-selected by recommendation.
+
+### Step 6: Expand the Winner into CONCEPT.md
+
+Create the winner's folder and full brief: `<id>-NN-<slug>/CONCEPT.md` (NN = the sketch's number, e.g. `0033-02-studio-shared-library`). Expand only the winner.
+
+#### 6a. Core Loop
+
+Pick the loop model based on the use case's **Frequency**:
+
+| Frequency | Loop model | Phases |
+|-----------|-----------|--------|
+| Daily / several times a week | **Habit loop** (Hook) | Trigger → Action → Variable Reward → Investment |
+| Weekly to monthly | **Re-engagement loop** | Re-entry Trigger → Session Value → Durable Artifact → Return Reason |
+| Episodic / rare (quarterly, seasonal, life-event) | **Job-completion loop** | Entry → Guided Progress → Completion → Residue (saved state that makes the next episode easier) |
+
+**Rules (all models):**
+- The trigger must fit the persona's context from the use case (time, place, device state, emotional state)
+- The core action must be lower-friction than the competing default behavior named in the use case's Alternatives
+- The reward / session value must address an emotional job from the job map
+- The investment / artifact / residue should create personalization or accumulated value that raises switching cost
+
+Map each loop phase to specific desired outcome IDs.
+
+#### 6b. Key Screens
+
+Describe 5-8 key screens that represent the essential user journey.
 
 **Screen description format:**
 ```
@@ -137,70 +170,30 @@ What happens next: [Where the user goes after this screen]
 
 **Rules:**
 - Every screen must trace to at least one desired outcome
-- Screens should cover the full core loop (trigger screen, action screen, reward screen, investment screen)
+- Screens must cover the full core loop (each loop phase has a home somewhere)
 - Include the first-time experience (onboarding) — this addresses consumption chain outcomes
-- Include the daily/nightly recurring experience
+- Include the recurring-use experience at the job's natural frequency
 - Include at least one feedback/progress screen (addresses Monitor and Conclude steps)
 - Describe content and interactions, not pixel-level visual design
-- Consider the persona's context: screens used at bedtime should be dark-themed, minimal, low-stimulation
+- Match the persona's usage context (e.g., screens used at night should be dark and low-stimulation; screens used on the go should be glanceable and one-handed)
 
-### Step 6: Motivation Design (Octalysis Analysis)
+#### 6c. Retention Audit
 
-For each concept, analyze its motivational strength using the Octalysis Framework. This step ensures concepts don't just address the right outcomes but also sustain engagement over time.
+The ODI core of the pipeline answers "what to build"; this audit answers "will anyone still be using it in week three." Answer five questions, each in 1-3 sentences grounded in the concept's actual mechanisms and screens (name them). Use the Octalysis Core Drives (see `references/octalysis-motivation-reference.md`) as **vocabulary** — name the drives at work where it sharpens the answer — but do not score them numerically: numeric motivation scores for a paper concept are false precision.
 
-**Process for each concept:**
+1. **Return reason** — after the novelty of the first week wears off, what concretely brings the user back? Name the mechanism or screen and the moment it fires.
+2. **Intrinsic vs extrinsic** — does ongoing motivation come from the experience itself (creativity, social connection, curiosity — CD3/CD5/CD7) or from external rewards (streaks, points, loss-avoidance — CD2/CD4/CD6/CD8)? Extrinsic-dominant designs plateau; state which dominates here and why that is acceptable for this strategy, or not.
+3. **Black-hat risk** — do any mechanisms lean on loss, scarcity, or FOMO (CD6/CD8)? If yes, what keeps their use surgical rather than structural, and where is the burnout/resentment boundary?
+4. **Evergreen novelty** — does the user's own activity generate novelty, or does retention depend on a content pipeline? If the latter, flag the operational cost honestly.
+5. **Weakest link** — the single most likely retention failure mode for this persona at this frequency, one line.
 
-1. **Score the 8 Core Drives (0-10)**: For each Core Drive, assess how strongly this concept activates it through its mechanisms, core loop, and screen design.
-   - 0 = completely absent
-   - 1-3 = weak or incidental
-   - 4-6 = present and deliberate
-   - 7-9 = strong, central to the concept
-   - 10 = dominant, defines the experience
+If a question exposes a real gap, recommend at most one mechanism adjustment, traced to an existing underserved outcome — no ungrounded gamification.
 
-2. **Calculate Octalysis Score**: Square each Core Drive score and sum them. Scores below 150 indicate weak motivational design.
+#### 6d. Anti-scope
 
-3. **Check White Hat / Black Hat balance**: Sum White Hat scores (CDs 1+2+3) vs. Black Hat scores (CDs 6+7+8). A concept that is all White Hat lacks urgency; all Black Hat causes burnout. Ideal: White Hat foundation with surgical Black Hat at conversion moments.
-
-4. **Check Left Brain / Right Brain balance**: Sum Left Brain scores (CDs 2+4+6) vs. Right Brain scores (CDs 3+5+7). If skewed Left (extrinsic), engagement will plateau. Products need Right Brain (intrinsic) mechanics for long-term retention.
-
-5. **Identify motivation gaps**: Any Core Drive scoring 0-1 is a gap. For each gap, recommend 1-2 specific game techniques from the reference that could strengthen it — but only if the technique can be linked to an existing outcome. Do not add ungrounded mechanics.
-
-6. **Evergreen Mechanics check**: Does the concept contain at least one mechanism where the user's own creativity generates novelty? If not, flag that the concept depends on content updates for retention.
-
-**Rules:**
-- Not every Core Drive needs to be strong — a concept with 3-4 strong drives and clear gaps is better than one with all drives at 3-4
-- Game technique recommendations must trace to specific underserved outcomes — do not add gamification for gamification's sake
-- If a recommended technique would conflict with the concept's emotional design direction, note the tension and skip it
-
-### Step 7: Evaluate and Compare Concepts
-
-Create a comparison matrix showing how the concepts differ in outcome coverage, strategic positioning, and risk profile.
-
-**Outcome coverage comparison:**
-For each concept, count:
-- Underserved outcomes addressed (from total underserved)
-- Table stakes matched (from total table stakes)
-- Opportunity clusters covered (from total clusters)
-- Related jobs incorporated
-
-**Risk assessment for each concept:**
-- **Adoption risk**: How hard is it to get users to try this? (activation energy, competing with existing behavior)
-- **Retention risk**: Will users come back? (core loop strength, habit potential)
-- **Execution risk**: How hard is it to build? (technical complexity, platform API dependencies, content needs)
-- **Market risk**: Is the opportunity real? (confidence from scoring, competitive response likelihood)
-
-Rate each risk as Low / Medium / High with a one-sentence justification.
-
-**Recommendation:**
-Based on the comparison, recommend which concept to pursue first and why. Consider:
-- Which concept addresses the highest-scoring opportunity cluster?
-- Which has the strongest core loop for the given frequency (from use case)?
-- Which has the lowest combined risk?
-- Which best matches the recommended growth strategy?
+List what this concept deliberately does NOT do, grounded in overserved outcomes and anti-use-cases from the use case.
 
 ## Output Format
-
-Produce multiple files organized into a folder structure within the root folder (the same folder as the source documents).
 
 ### File Structure
 
@@ -209,26 +202,25 @@ Produce multiple files organized into a folder structure within the root folder 
 ├── use-case.md                          (input — already exists)
 ├── job-map.md                           (input — already exists)
 ├── opportunity-scores.md                (input — already exists)
-├── app-concepts-overview.md             (output — overview, comparison, recommendation)
-├── <id>-01-<slug>/
-│   └── CONCEPT.md                       (output — full concept brief)
-├── <id>-02-<slug>/
-│   └── CONCEPT.md                       (output — full concept brief)
-└── <id>-03-<slug>/                      (optional — only if 3 concepts)
-    └── CONCEPT.md                       (output — full concept brief)
+├── DECISION.md                          (output — sketches, comparison, recommendation, decision)
+└── <id>-NN-<slug>/
+    └── CONCEPT.md                       (output — full brief for the WINNER only)
 ```
 
 - `<id>` = the use case ID from the root folder (e.g., `0024`)
-- `<slug>` = lowercase, hyphenated version of the concept name (e.g., `0024-01-gentle-wind-down`)
-- Create 2-3 concept folders depending on how many concepts are generated
+- `NN` = the winning sketch's number (`01`, `02`, `03`)
+- `<slug>` = lowercase, hyphenated version of the concept name
+- Additional concept folders appear only when the user later asks to expand another sketch
+
+### Source hashes
+
+Compute a short hash for each input file with `shasum -a 256 <file> | cut -c1-12` and record them in the output frontmatter (`source_hashes`). Downstream tools use these to detect stale artifacts.
 
 ---
 
-### File 1: `app-concepts-overview.md`
+### File 1: `DECISION.md`
 
-This file contains the shared context (design inputs, solution mechanisms) and the cross-concept comparison, recommendation, and next steps.
-
-#### Frontmatter
+Target length: 120-200 lines total. This is a decision memo — if a section is ballooning, cut detail, don't add it.
 
 ```yaml
 ---
@@ -236,177 +228,115 @@ id: "<same id as the source use case>"
 source_use_case: "<path to use-case.md>"
 source_job_map: "<path to job-map.md>"
 source_opportunity_scores: "<path to opportunity-scores.md>"
+source_hashes:
+  use-case.md: "<sha256-12>"
+  job-map.md: "<sha256-12>"
+  opportunity-scores.md: "<sha256-12>"
 core_job: "<core functional job>"
-title: "App Concepts — <use case title>"
-tags: [app-concepts, product-design]
-concepts:
-  - path: "<id>-01-<slug>/CONCEPT.md"
-    name: "<Concept 1 Name>"
-  - path: "<id>-02-<slug>/CONCEPT.md"
-    name: "<Concept 2 Name>"
-  - path: "<id>-03-<slug>/CONCEPT.md"         # optional
-    name: "<Concept 3 Name>"                   # optional
+title: "Concept Decision — <use case title>"
+tags: [concept-decision, product-design]
+sketches:
+  - number: 1
+    name: "<Sketch 1 Name>"
+  - number: 2
+    name: "<Sketch 2 Name>"
+  - number: 3                                  # optional
+    name: "<Sketch 3 Name>"                    # optional
+decision:
+  winner: <N>
+  selected_by: "<user | auto-recommendation>"
+  concept_path: "<id>-NN-<slug>/CONCEPT.md"
 ---
 ```
 
-#### Document Structure
-
 ```markdown
-# App Concepts: [Core Functional Job]
+# Concept Decision: [Core Functional Job]
 
 ## Source
-- **Use Case**: [title and id]
-- **Job Map**: [title and id]
-- **Opportunity Scores**: [title and id]
-- **Growth Strategy**: [recommended strategy from opportunity scores]
+- **Use Case**: [title and id] · **Job Map / Scores**: [ids] · **Growth Strategy**: [recommended strategy] · **Frequency**: [from use case]
 
-## Design Inputs Summary
+## Design Inputs
 
-### Top Opportunity Clusters
-| # | Cluster Name | Combined Score | Key Outcomes |
-|---|-------------|----------------|--------------|
-| 1 | [name] | [score] | [IDs] |
-| 2 | [name] | [score] | [IDs] |
-| ... | ... | ... | ... |
-
-### Table Stakes
-[List of outcomes that must be matched — IDs and statements]
-
-### Do Not Solve (Overserved)
-[List of outcomes to deliberately skip — IDs and brief reason]
-
-### Persona Constraints
-[3-5 bullet points summarizing practical constraints on the solution]
-
-### Alternative Anti-Patterns
-[3-5 bullet points — what existing alternatives get wrong that this product must avoid]
+- **Top clusters**: [name (score)], [name (score)], [name (score)]
+- **Table stakes**: [IDs — one line]
+- **Do not solve (overserved)**: [IDs — one line]
+- **Persona constraints**: [2-4 bullets]
+- **Alternative anti-patterns**: [2-4 bullets]
 
 ## Solution Mechanisms
 
-### Cluster: [Cluster 1 Name]
+### Cluster: [Name]
+- **[Mechanism A]** — addresses [IDs]: [1-2 sentences]
+- **[Mechanism B]** — addresses [IDs]: [1-2 sentences]
 
-**Mechanism A: [Name]**
-- Addresses: [outcome IDs]
-- How it works: [2-3 sentences]
-- Outcome coverage: [N of M]
+[repeat per cluster — compact: name, IDs, 1-2 sentences each]
 
-**Mechanism B: [Name]**
-- Addresses: [outcome IDs]
-- How it works: [2-3 sentences]
-- Outcome coverage: [N of M]
+## Sketches
 
-[repeat for each mechanism]
+### Sketch 1: [Name]
+- **Pitch**: [one sentence]
+- **Strategy**: [type] — [one line why]
+- **Clusters & key outcomes**: [clusters; top outcome IDs]
+- **Mechanisms**: [names from Solution Mechanisms]
+- **Core loop**: [phase] → [phase] → [phase] → [phase]
+- **Differentiation**: [one line — which axis]
+- **Key risks**: [1-2 lines]
 
-### Cluster: [Cluster 2 Name]
+### Sketch 2: [Name]
 [repeat pattern]
 
-[repeat for each cluster]
+### Sketch 3: [Name]                            (if present)
+[repeat pattern]
 
----
+## Comparison
 
-## Concepts
-
-| # | Concept | Strategy | Clusters Covered | Concept Brief |
-|---|---------|----------|------------------|---------------|
-| 1 | [Name] | [differentiated / dominant / disruptive] | [n of N] | [<id>-01-<slug>/CONCEPT.md](<id>-01-<slug>/CONCEPT.md) |
-| 2 | [Name] | [strategy] | [n of N] | [<id>-02-<slug>/CONCEPT.md](<id>-02-<slug>/CONCEPT.md) |
-| 3 | [Name] | [strategy] | [n of N] | [<id>-03-<slug>/CONCEPT.md](<id>-03-<slug>/CONCEPT.md) |
-
----
-
-## Concept Comparison
-
-### Outcome Coverage Matrix
-
-| Metric | Concept 1 | Concept 2 | Concept 3 |
-|--------|-----------|-----------|-----------|
-| Underserved outcomes | [n/total] | [n/total] | [n/total] |
-| Table stakes | [n/total] | [n/total] | [n/total] |
+| | Sketch 1 | Sketch 2 | Sketch 3 |
+|---|---|---|---|
+| Strategy | | | |
 | Clusters covered | [n/N] | [n/N] | [n/N] |
-| Related jobs | [n/N] | [n/N] | [n/N] |
-| Total outcome coverage | [%] | [%] | [%] |
-
-### Risk Matrix
-
-| Risk | Concept 1 | Concept 2 | Concept 3 |
-|------|-----------|-----------|-----------|
-| Adoption | [L/M/H] — [reason] | [L/M/H] — [reason] | [L/M/H] — [reason] |
-| Retention | [L/M/H] — [reason] | [L/M/H] — [reason] | [L/M/H] — [reason] |
-| Execution | [L/M/H] — [reason] | [L/M/H] — [reason] | [L/M/H] — [reason] |
-| Market | [L/M/H] — [reason] | [L/M/H] — [reason] | [L/M/H] — [reason] |
-
-### Motivation Comparison (Octalysis)
-
-| Core Drive | Concept 1 | Concept 2 | Concept 3 |
-|-----------|-----------|-----------|-----------|
-| CD1: Epic Meaning | [0-10] | [0-10] | [0-10] |
-| CD2: Accomplishment | [0-10] | [0-10] | [0-10] |
-| CD3: Creativity & Feedback | [0-10] | [0-10] | [0-10] |
-| CD4: Ownership | [0-10] | [0-10] | [0-10] |
-| CD5: Social Influence | [0-10] | [0-10] | [0-10] |
-| CD6: Scarcity | [0-10] | [0-10] | [0-10] |
-| CD7: Unpredictability | [0-10] | [0-10] | [0-10] |
-| CD8: Loss & Avoidance | [0-10] | [0-10] | [0-10] |
-| **Octalysis Score** | [sum of squares] | [sum of squares] | [sum of squares] |
-| White Hat (1+2+3) | [sum] | [sum] | [sum] |
-| Black Hat (6+7+8) | [sum] | [sum] | [sum] |
-| Left Brain (2+4+6) | [sum] | [sum] | [sum] |
-| Right Brain (3+5+7) | [sum] | [sum] | [sum] |
-| Evergreen Mechanic? | [yes/no] | [yes/no] | [yes/no] |
-
-### Strategic Fit
-
-| Dimension | Concept 1 | Concept 2 | Concept 3 |
-|-----------|-----------|-----------|-----------|
-| Growth strategy | [type] | [type] | [type] |
-| Job scope | [core only / core + related] | ... | ... |
-| Intervention model | [proactive / reactive] | ... | ... |
-| Habit potential | [daily / weekly / ...] | ... | ... |
-| Monetization path | [brief note] | ... | ... |
+| Underserved outcomes | [n/total] | [n/total] | [n/total] |
+| Table stakes covered | [n/total] | [n/total] | [n/total] |
+| Dominant risk | [type — one phrase] | | |
+| Frequency fit | [strong/moderate/weak] | | |
 
 ## Recommendation
 
-**Start with**: [Concept name]
+**Pursue first**: [Sketch name]
 
-**Reasoning**: [3-5 sentences explaining why this concept should be pursued first, referencing outcome coverage, risk profile, strategic fit with the growth strategy, and alignment with persona constraints]
+[3-5 sentences of reasoning grounded in coverage, risk, strategy fit, persona constraints. One sentence on sequencing if applicable.]
 
-**Sequence**: [If applicable — suggest an order for pursuing the other concepts, e.g., "Start with Concept 1 as MVP, evolve toward Concept 2 as the platform play after validating core loop retention"]
+## Decision
 
-## Next Steps
-
-1. [Specific validation action — e.g., "Prototype the [key screen] and test with 5 users from the persona"]
-2. [Specific technical investigation — e.g., "Evaluate iOS Screen Time API access for [mechanism]"]
-3. [Specific design action — e.g., "Design the core loop screens in high fidelity"]
-4. [Specific business action — e.g., "Research monetization precedents in the [category] app space"]
+- **Winner**: Sketch [N] — [Name]
+- **Selected by**: [user choice | auto-selected per recommendation (unattended mode)]
+- **Full brief**: [<id>-NN-<slug>/CONCEPT.md](<id>-NN-<slug>/CONCEPT.md)
+- **Expanding another sketch later**: ask to "expand sketch [N]" — the sketch and its mechanisms above are sufficient input.
 ```
 
 ---
 
-### File 2-4: `<id>-NN-<slug>/CONCEPT.md`
-
-Each concept gets its own folder and file containing the full concept brief.
-
-#### Frontmatter
+### File 2: `<id>-NN-<slug>/CONCEPT.md` (winner only)
 
 ```yaml
 ---
-id: "<same id as the source use case>-0<N>"
-parent: "<path to app-concepts-overview.md>"
+id: "<use case id>-0<N>"
+parent: "../DECISION.md"
 concept_number: <N>
 concept_name: "<Concept Name>"
 strategy: "<differentiated / dominant / disruptive>"
 core_job: "<core functional job>"
+source_hashes:
+  DECISION.md: "<sha256-12>"
+  opportunity-scores.md: "<sha256-12>"
 title: "Concept <N> — <Concept Name>"
 tags: [app-concept, product-design]
 ---
 ```
 
-#### Document Structure
-
 ```markdown
 # Concept <N>: [Name]
 
-> **Parent overview**: [app-concepts-overview.md](../app-concepts-overview.md)
+> **Decision memo**: [DECISION.md](../DECISION.md)
 
 ## Pitch
 [One sentence: what it does, for whom, how it's different]
@@ -432,30 +362,29 @@ tags: [app-concept, product-design]
 | ... | ... | ... | ... |
 
 ## Core Mechanisms
-[For each mechanism included in this concept:]
-
-**[Mechanism Name]**
-[2-3 sentences on how it works within this concept]
+[For each mechanism in this concept: name + 2-3 sentences on how it works here]
 
 ## Core Loop
 
+**Model**: [Habit loop / Re-engagement loop / Job-completion loop] — chosen for [frequency from use case]
+
 ```
-Trigger: [what initiates the loop]
+[Phase 1]: [description]
    ↓
-Action: [what the user does]
+[Phase 2]: [description]
    ↓
-Reward: [what the user gets]
+[Phase 3]: [description]
    ↓
-Investment: [what the user puts in]
+[Phase 4]: [description]
    ↓
 (next cycle)
 ```
 
 **Outcome mapping:**
-- Trigger → addresses [outcome IDs]
-- Action → addresses [outcome IDs]
-- Reward → addresses [outcome IDs]
-- Investment → addresses [outcome IDs]
+- [Phase 1] → addresses [outcome IDs]
+- [Phase 2] → addresses [outcome IDs]
+- [Phase 3] → addresses [outcome IDs]
+- [Phase 4] → addresses [outcome IDs]
 
 ## Key Screens
 
@@ -466,46 +395,20 @@ Investment: [what the user puts in]
 - **User does**: [interaction]
 - **Next**: [navigation]
 
-**Screen 2: [Name]**
-[repeat pattern]
-
 [continue for 5-8 screens]
 
 ## Emotional Design Direction
 [2-3 sentences on how the app should feel, referencing specific emotional/social jobs from the job map]
 
-## Motivation Design (Octalysis)
+## Retention Audit
 
-### Core Drive Scores
+- **Return reason**: [what brings the user back after week one — mechanism/screen + moment, naming the Core Drives at work]
+- **Intrinsic vs extrinsic**: [which dominates, why that fits (or threatens) this strategy]
+- **Black-hat risk**: [loss/scarcity/FOMO mechanisms, if any, and what keeps them surgical]
+- **Evergreen novelty**: [user activity generates novelty / retention depends on a content pipeline + its cost]
+- **Weakest link**: [single most likely retention failure mode, one line]
 
-| Core Drive | Score (0-10) | Reasoning |
-|-----------|-------------|-----------|
-| CD1: Epic Meaning & Calling | [score] | [which mechanisms/screens activate this and how] |
-| CD2: Development & Accomplishment | [score] | [reasoning] |
-| CD3: Empowerment of Creativity & Feedback | [score] | [reasoning] |
-| CD4: Ownership & Possession | [score] | [reasoning] |
-| CD5: Social Influence & Relatedness | [score] | [reasoning] |
-| CD6: Scarcity & Impatience | [score] | [reasoning] |
-| CD7: Unpredictability & Curiosity | [score] | [reasoning] |
-| CD8: Loss & Avoidance | [score] | [reasoning] |
-
-**Octalysis Score**: [sum of squared scores] / 800
-
-### Balance Check
-- **White Hat (CDs 1+2+3)**: [sum] — [assessment: strong/weak, implication]
-- **Black Hat (CDs 6+7+8)**: [sum] — [assessment]
-- **Left Brain (CDs 2+4+6)**: [sum] — [assessment]
-- **Right Brain (CDs 3+5+7)**: [sum] — [assessment]
-
-### Motivation Gaps & Recommendations
-[For each Core Drive scoring 0-1, recommend a specific game technique that could strengthen it, linked to an existing underserved outcome. If no technique fits without adding ungrounded features, note that the gap is acceptable for this concept's strategy.]
-
-| Weak Drive | Recommended Technique | Linked Outcome(s) | Implementation Note |
-|-----------|----------------------|-------------------|-------------------|
-| [CD#] | [technique name] | [outcome IDs] | [how it fits the concept] |
-
-### Evergreen Mechanics
-[Does this concept have at least one mechanism where the user's creativity generates novelty? Describe it, or flag the gap and its retention implications.]
+[Optional — one recommended mechanism adjustment, traced to outcome IDs]
 
 ## What This Concept Does NOT Do
 - [Anti-scope item 1 — grounded in overserved outcome or anti-use-case]
@@ -513,35 +416,37 @@ Investment: [what the user puts in]
 - [Anti-scope item 3]
 ```
 
+## Partial Runs
+
+- **"Expand sketch N"** (a `DECISION.md` already exists): read `DECISION.md` plus the three source documents, run Step 6 for sketch N, create `<id>-NN-<slug>/CONCEPT.md`, and append a line to the `Decision` section noting the additional expansion. Do not redo sketches or comparison.
+- **"Just the sketches"**: stop after Step 4 (`DECISION.md` written, Decision section says "pending — no winner selected yet").
+
 ## Quality Checklist
 
 Before finalizing, verify:
 
-- [ ] Every feature/mechanism traces to specific outcome IDs (no ungrounded features)
-- [ ] Table stakes are covered in all concepts (skipping these = product failure)
-- [ ] Overserved outcomes are explicitly excluded (no wasted effort)
-- [ ] Concepts are meaningfully different from each other (not minor variations)
-- [ ] Core loops are complete (trigger → action → reward → investment)
-- [ ] Core loops account for the persona's context and constraints
-- [ ] Key screens cover onboarding, recurring use, and feedback/progress
-- [ ] Screen descriptions are at content/interaction level, not pixel-level design
-- [ ] Anti-scope is defined and grounded in data (not arbitrary exclusions)
-- [ ] Risk assessment is honest (not uniformly "Low")
+**DECISION.md:**
+- [ ] 2-3 sketches (or the user-requested count), each meaningfully different (differentiation axis named)
+- [ ] Every sketch's mechanisms and outcome IDs trace to the opportunity scores
+- [ ] Comparison table covers all sketches; risks are honest (not uniformly "Low")
 - [ ] Recommendation is justified by data, not preference
-- [ ] Alternative anti-patterns are avoided in all concepts
+- [ ] Decision section records the winner and how it was selected
+- [ ] File stays in the 120-200 line range — it is a memo, not a report
+- [ ] `source_hashes` frontmatter is present and computed from the actual files
+
+**CONCEPT.md (winner):**
+- [ ] Every feature/mechanism traces to specific outcome IDs (no ungrounded features)
+- [ ] Table stakes are covered (skipping these = product failure)
+- [ ] Overserved outcomes are explicitly excluded
+- [ ] Core loop model matches the use case Frequency, loop is complete, phases map to outcome IDs
+- [ ] Key screens cover onboarding, recurring use, and feedback/progress; content/interaction level, not pixel-level
+- [ ] Retention Audit answers all five questions concretely (names actual mechanisms/screens, no generic claims); any recommended adjustment traces to outcome IDs
+- [ ] Anti-scope is grounded in data (not arbitrary exclusions)
 - [ ] Emotional/social jobs inform design direction, not features
-- [ ] Each concept has Octalysis Core Drive scores with reasoning (no naked numbers)
-- [ ] White Hat / Black Hat and Left / Right Brain balance is assessed for each concept
-- [ ] Motivation gap recommendations trace to specific underserved outcomes (no ungrounded gamification)
-- [ ] Evergreen Mechanics presence is assessed for each concept
-- [ ] Overview includes Motivation Comparison table across all concepts
-- [ ] At least 2 concepts, maximum 3
-- [ ] Each concept is in its own folder (`<id>-NN-<slug>/CONCEPT.md`)
-- [ ] Overview file links to all concept files and vice versa
-- [ ] Concept frontmatter includes `parent` path back to overview
+- [ ] Frontmatter `parent` points to DECISION.md; DECISION.md links back
 
 ## Reference
 
 For solution mechanism patterns, core loop design, and concept evaluation frameworks, see `references/concept-design-patterns.md`.
 
-For the Octalysis motivation framework, 8 Core Drives, game techniques by drive, and experience phase design, see `references/octalysis-motivation-reference.md`.
+For the Octalysis Core Drives vocabulary used in the Retention Audit (drive definitions, game techniques by drive), see `references/octalysis-motivation-reference.md`.
