@@ -8,7 +8,9 @@ allowed-tools: Read, Write, Edit, Bash, Grep, Glob
 
 Prepare an Obsidian wiki vault (a "rag") to be wrapped as a self-contained Claude Code plugin: retrieval provisioned, manifest and domain skill in place. Registration, installation, and testing are out of scope — the deliverable is a vault that passes as a plugin the moment someone points a marketplace at it.
 
-Reference implementation: `rag-jtbd` at `/Users/lapukhou_icloud/Documents/repo/github/lapukhou/rag-jtbd` (published via the `lapukhou-rags` GitHub marketplace); siblings live in `/Users/lapukhou_icloud/Documents/repo/plugins/`. When preparing a new vault, mirror their conventions so the family stays uniform.
+Reference implementation for the **current** naming rule (Step 3): `jtbd-odi` at `/Users/lapukhou_icloud/Documents/repo/github/lapukhou/plugin-jtbd-odi` — a self-hosting marketplace (`.claude-plugin/marketplace.json` with `source: "./"`). It is also the one vault that outgrew being a pure rag: alongside the wiki explorer it ships ODI workflow skills that consult it, so read it for the retrieval/manifest shape, not as proof that a rag must stay single-skill.
+
+Reference implementation for everything else: the three published rags `rag-octalysis`, `rag-growth-web`, `rag-miracle-morning` under `/Users/lapukhou_icloud/Documents/repo/github/lapukhou/` (registered in the `lapukhou-rags` GitHub marketplace); three more live in `/Users/lapukhou_icloud/Documents/repo/plugins/`. Mirror their retrieval, manifest, and README conventions so the family stays uniform — but take the skill slug from Step 3, not from their older names.
 
 ## Step 0 — Inspect the vault
 
@@ -72,7 +74,11 @@ Alongside the manifest, add the repo-hygiene files a published plugin needs (plu
 
 ## Step 3 — Write the domain skill
 
-Create `<vault>/skills/<skill-slug>/SKILL.md` from the template in `references/domain-skill-template.md` (read it now). The slug is the domain wrapped in a fixed prefix and suffix: `rag-<domain>-search` — e.g. `rag-jtbd-search` for the `jtbd` domain (full name `rag-jtbd:rag-jtbd-search`). The redundancy with the plugin name is intentional: the skill name alone must read as "rag search over <domain>" wherever it surfaces.
+Create `<vault>/skills/<skill-slug>/SKILL.md` from the template in `references/domain-skill-template.md` (read it now). The slug is the **plugin name plus a fixed `-wiki-explorer` suffix**: `<plugin-name>-wiki-explorer` — e.g. `jtbd-odi-wiki-explorer` for the `jtbd-odi` plugin (full name `jtbd-odi:jtbd-odi-wiki-explorer`). The redundancy with the plugin name is intentional: the skill name alone must read as "explore the <domain> wiki" wherever it surfaces, including in flat skill lists that drop the plugin prefix.
+
+Deriving the slug from the **plugin name**, not the domain, is what keeps it mechanical — there is exactly one correct answer per vault and no judgment call about how to shorten the domain.
+
+Vaults prepared before this rule use two older shapes and are **not** to be renamed unless the user asks: `rag-<domain>-search` (`rag-octalysis`, `rag-growth-web`, `rag-miracle-morning`) and a bare domain slug (`rag-mobile-app-growth` → `mobile-growth`, `rag-teen-sports-nutrition`, `rag-webfunnels`). New vaults use `-wiki-explorer`.
 
 What makes these skills work — don't skip any of these when filling the template:
 

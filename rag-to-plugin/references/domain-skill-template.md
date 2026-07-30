@@ -1,10 +1,10 @@
 # Domain Skill Template
 
-Template for `<vault>/skills/rag-<domain>-search/SKILL.md` (skill name = `rag-<domain>-search`). Replace every `{{placeholder}}`; pick ONE fallback variant; keep the rest verbatim — the five existing rag plugins use exactly this shape, and uniformity is what makes the family maintainable.
+Template for `<vault>/skills/<plugin-name>-wiki-explorer/SKILL.md` (skill name = `<plugin-name>-wiki-explorer`, per Step 3 of the parent skill). Replace every `{{placeholder}}`; pick ONE fallback variant; keep the rest verbatim — every rag plugin uses this body shape, and uniformity is what makes the family maintainable. Only the *name* changed with the `-wiki-explorer` rule; older vaults still carry `rag-<domain>-search` or a bare domain slug and are left as-is.
 
 ```markdown
 ---
-name: rag-{{domain-slug}}-search
+name: {{plugin-name}}-wiki-explorer
 description: "Answer questions about {{domain}} from a local RAG knowledge base{{, built on <book/corpus> if applicable}}. Triggers on: {{10-20 comma-separated phrases: domain terms, framework names, author names, jargon, casual phrasings — harvested from the vault's categories and CLAUDE.md}}."
 allowed-tools: Read, Bash, Grep, Glob
 ---
