@@ -1,0 +1,14 @@
+{
+  "name": "lapukhou-skills",
+  "description": "Ihar Lapukhou's personal skill collection: app-store and market research, growth hypotheses scoring, funnel psychology, HTML/iOS mockups, playable ads, Swift Charts, RAG vault tooling and more.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ihar Lapukhou",
+    "email": "ihar.lapukhou@gmail.com"
+  },
+  "homepage": "https://github.com/lapukhou/skills",
+  "repository": "https://github.com/lapukhou/skills",
+  "license": "MIT",
+  "keywords": ["skills", "growth", "app-store", "aso", "html", "ios", "rag"],
+  "skills": "./"
+}
