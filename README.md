@@ -6,18 +6,15 @@ A Claude Code plugin bundling Ihar Lapukhou's personal skill collection. Every t
 
 | Skill | What it does |
 |---|---|
-| `app-intelligence` | Revenue/downloads research via the public Appfigures Explorer API |
-| `app-store-analysis` | Single-app App Store report: metadata, screenshots, review sentiment |
 | `campaignswell-analytics` | Mobile marketing analytics (ROAS, LTV, cohorts) over CampaignsWell tables |
+| `delete-project` | Delete a project folder together with all Claude Code state for it |
 | `html-output` | Single-file HTML artifacts in the ivory/clay visual language |
 | `hyp-evaluation` | ROTI scoring and prioritisation of growth hypotheses |
-| `ios-html-ui` | HTML iPhone mockup boards and clickable prototypes |
-| `obsidian-rag-init` | Scaffold an LLM-authored Obsidian knowledge base |
-| `playable-ads-creator` | HTML5 playable ads for mobile UA networks |
+| `lateral-thinking` | de Bono lateral thinking techniques for generating genuinely different ideas |
+| `move-project` | Rename or move a project folder (or its repo) while keeping its Claude state working |
+| `offline-site-mirror` | Self-contained offline copy of a web page or deck, reusing the browser session |
 | `psych-framework` | Psych Framework audits of funnels, onboarding and paywalls |
-| `rag-to-plugin` | Prepare a RAG vault to be wrapped as a Claude Code plugin |
 | `reforge-guide-cleanup` | Convert Reforge guide dumps into clean Obsidian Markdown |
-| `swift-charts` | Native Swift Charts in iOS/macOS apps |
 | `tiktok-keyword-research` | TikTok keyword and hashtag research |
 | `video-screen-extractor` | Extract distinct UI screens from an app screen recording |
 | `webfunnel-scrape` | Walk multi-step web funnels and screenshot each step |
