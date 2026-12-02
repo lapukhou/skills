@@ -6,6 +6,7 @@ A Claude Code plugin bundling Ihar Lapukhou's personal skill collection. Every t
 
 | Skill | What it does |
 |---|---|
+| `appfigures-explorer` | Market intelligence (revenue & downloads estimates) via the public Appfigures Explorer API |
 | `campaignswell-analytics` | Mobile marketing analytics (ROAS, LTV, cohorts) over CampaignsWell tables |
 | `delete-project` | Delete a project folder together with all Claude Code state for it |
 | `html-output` | Single-file HTML artifacts in the ivory/clay visual language |
