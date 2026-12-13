@@ -11,6 +11,7 @@ A Claude Code plugin bundling Ihar Lapukhou's personal skill collection. Every t
 | `delete-project` | Delete a project folder together with all Claude Code state for it |
 | `html-output` | Single-file HTML artifacts in the ivory/clay visual language |
 | `hyp-evaluation` | ROTI scoring and prioritisation of growth hypotheses |
+| `iphone-duo-adaptation` | Audit, design, and adapt SwiftUI/UIKit iOS apps for foldable iPhone Duo (iOS 27.1+) |
 | `lateral-thinking` | de Bono lateral thinking techniques for generating genuinely different ideas |
 | `move-project` | Rename or move a project folder (or its repo) while keeping its Claude state working |
 | `offline-site-mirror` | Self-contained offline copy of a web page or deck, reusing the browser session |
